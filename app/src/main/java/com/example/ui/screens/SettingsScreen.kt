@@ -517,71 +517,50 @@ private fun SettingsGroupLabel(title: String) {
     )
 }
 
+private data class CreditEntry(
+    val name: String,
+    val subtitle: String,
+    val avatarUrl: String,
+    val link: String?,
+    val testTag: String,
+)
+
+private fun creditEntries(): List<CreditEntry> = listOf(
+    CreditEntry("kyuurzy", "Developer", "https://github.com/kiuur.png", "https://github.com/kiuur", "credit_kyuurzy"),
+    CreditEntry("Szee", "my my my", "https://files.catbox.moe/b0vnfz.jpg", null, "credit_szee"),
+    CreditEntry("sanzy", "Contributor", "https://github.com/sanzydev.png", "https://github.com/sanzydev", "credit_sanzy"),
+    CreditEntry("CaliphCloud", "Cloud", "https://github.com/cabrata.png", "https://caliphcloud.web.id/", "credit_caliphcloud"),
+    CreditEntry("weirdsync", "Pemburu Burassa", "https://github.com/weirdsync.png", "https://github.com/weirdsync", "credit_weirdsync"),
+)
+
 @Composable
 private fun MinimalCreditsGroup(
     modifier: Modifier = Modifier,
 ) {
     val uriHandler = LocalUriHandler.current
-    val openLink: (String) -> Unit = { url -> runCatching { uriHandler.openUri(url) } }
+    val rows = creditEntries()
 
     Column(
         modifier = modifier.framedCardSurface(cornerRadius = 20.dp),
     ) {
-        MinimalCreditRow(
-            name = "kyuurzy",
-            subtitle = "Developer • @kiuur",
-            avatarUrl = "https://github.com/kiuur.png",
-            onClick = { openLink("https://github.com/kiuur") },
-            testTag = "credit_kyuurzy",
-        )
-        HorizontalDivider(
-            modifier = Modifier.padding(start = 72.dp, end = 16.dp),
-            thickness = 0.75.dp,
-            color = MaterialTheme.colorScheme.outlineVariant,
-        )
-        MinimalCreditRow(
-            name = "sanzy",
-            subtitle = "Contributor • @sanzydev",
-            avatarUrl = "https://github.com/sanzydev.png",
-            onClick = { openLink("https://github.com/sanzydev") },
-            testTag = "credit_sanzy",
-        )
-        HorizontalDivider(
-            modifier = Modifier.padding(start = 72.dp, end = 16.dp),
-            thickness = 0.75.dp,
-            color = MaterialTheme.colorScheme.outlineVariant,
-        )
-        MinimalCreditRow(
-            name = "CaliphCloud",
-            subtitle = "Cloud • caliphcloud.web.id",
-            avatarUrl = "https://github.com/cabrata.png",
-            onClick = { openLink("https://caliphcloud.web.id/") },
-            testTag = "credit_caliphcloud",
-        )
-        HorizontalDivider(
-            modifier = Modifier.padding(start = 72.dp, end = 16.dp),
-            thickness = 0.75.dp,
-            color = MaterialTheme.colorScheme.outlineVariant,
-        )
-        MinimalCreditRow(
-            name = "Szee",
-            subtitle = "my my my",
-            avatarUrl = "https://files.catbox.moe/b0vnfz.jpg",
-            onClick = null,
-            testTag = "credit_szee",
-        )
-        HorizontalDivider(
-            modifier = Modifier.padding(start = 72.dp, end = 16.dp),
-            thickness = 0.75.dp,
-            color = MaterialTheme.colorScheme.outlineVariant,
-        )
-        MinimalCreditRow(
-            name = "weirdsync",
-            subtitle = "Pemburu Burassa • @weirdsync",
-            avatarUrl = "https://github.com/weirdsync.png",
-            onClick = { openLink("https://github.com/weirdsync") },
-            testTag = "credit_weirdsync",
-        )
+        rows.forEachIndexed { index, entry ->
+            if (index > 0) {
+                HorizontalDivider(
+                    modifier = Modifier.padding(start = 72.dp, end = 16.dp),
+                    thickness = 0.75.dp,
+                    color = MaterialTheme.colorScheme.outlineVariant,
+                )
+            }
+            MinimalCreditRow(
+                name = entry.name,
+                subtitle = entry.subtitle,
+                avatarUrl = entry.avatarUrl,
+                onClick = entry.link?.let<String, () -> Unit> { link ->
+                    { runCatching { uriHandler.openUri(link) } }
+                },
+                testTag = entry.testTag,
+            )
+        }
     }
 }
 
