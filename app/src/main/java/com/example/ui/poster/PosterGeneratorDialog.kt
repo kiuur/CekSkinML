@@ -101,16 +101,27 @@ fun PosterGeneratorDialog(
 
     val availableTiers = remember(allSortedSkins) {
         val counts = allSortedSkins.groupingBy { it.tier.trim().lowercase(Locale.ROOT) }.eachCount()
-        PosterGenerator.TIER_PRIORITY.mapNotNull { tier ->
-            val cnt = counts[tier] ?: 0
-            if (cnt > 0) tier to cnt else null
-        }
+        val known = PosterGenerator.TIER_PRIORITY.filter { (counts[it] ?: 0) > 0 }
+        val rest = counts.keys
+            .filter { it.isNotBlank() && it !in known }
+            .sorted()
+        (known + rest).map { it to (counts[it] ?: 0) }
+    }
+
+    val availableSeries = remember(allSortedSkins) {
+        val counts = allSortedSkins
+            .groupingBy { PosterGenerator.skinTag(it) }
+            .eachCount()
+            .filterKeys { it.isNotBlank() && !it.equals("Lainnya", ignoreCase = true) }
+        counts.entries
+            .sortedWith(compareByDescending<Map.Entry<String, Int>> { it.value }.thenBy { it.key })
+            .map { it.key to it.value }
     }
 
     val defaultTiers = remember(availableTiers) {
         val featured = setOf("legend", "grand", "exquisite", "deluxe")
         val presentFeatured = availableTiers.map { it.first }.filter { it in featured }.toSet()
-        presentFeatured
+        if (presentFeatured.isNotEmpty()) presentFeatured else availableTiers.map { it.first }.toSet()
     }
 
     var options by remember(response) {
@@ -464,7 +475,9 @@ fun PosterGeneratorDialog(
                             testTag = "poster_opt_pick_cards",
                         )
 
-                        val isAllMode = options.selectedSkinKeys == null && options.selectedTiers.isEmpty()
+                        val isAllMode = options.selectedSkinKeys == null &&
+                            options.selectedTiers.isEmpty() &&
+                            options.selectedSeries.isEmpty()
                         PosterTierPill(
                             label = "Semua",
                             count = allSortedSkins.size,
@@ -474,6 +487,7 @@ fun PosterGeneratorDialog(
                             onClick = {
                                 options = options.copy(
                                     selectedTiers = emptySet(),
+                                    selectedSeries = emptySet(),
                                     selectedSkinKeys = null,
                                 )
                             },
@@ -494,11 +508,44 @@ fun PosterGeneratorDialog(
                                     val next = if (tier in base) base - tier else base + tier
                                     options = options.copy(
                                         selectedTiers = next,
+                                        selectedSeries = emptySet(),
                                         selectedSkinKeys = null,
                                     )
                                 },
                                 testTag = "poster_opt_tier_$tier",
                             )
+                        }
+                    }
+
+                    // Row 2b: Moonton skin tags (Epic, StarLight, Collector, Neobeast, KOF, ...)
+                    if (availableSeries.isNotEmpty()) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .horizontalScroll(rememberScrollState()),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            availableSeries.forEach { (series, count) ->
+                                val isSelected = options.selectedSkinKeys == null && series in options.selectedSeries
+                                PosterTierPill(
+                                    label = series,
+                                    count = count,
+                                    accentColor = seriesAccent(series),
+                                    selected = isSelected,
+                                    enabled = !isGenerating,
+                                    onClick = {
+                                        val base = if (options.selectedSkinKeys != null) emptySet() else options.selectedSeries
+                                        val next = if (series in base) base - series else base + series
+                                        options = options.copy(
+                                            selectedSeries = next,
+                                            selectedTiers = emptySet(),
+                                            selectedSkinKeys = null,
+                                        )
+                                    },
+                                    testTag = "poster_opt_series_${series.lowercase(Locale.ROOT).replace(' ', '_')}",
+                                )
+                            }
                         }
                     }
 
@@ -1186,4 +1233,23 @@ private fun PosterOptionChip(
             )
         }
     }
+}
+
+private val SeriesAccents = listOf(
+    Color(0xFF7C9CFF),
+    Color(0xFF4FD1C5),
+    Color(0xFFF6AD55),
+    Color(0xFFF687B3),
+    Color(0xFF9F7AEA),
+    Color(0xFF68D391),
+    Color(0xFF63B3ED),
+    Color(0xFFFBBF24),
+)
+
+/** Stable accent per Moonton tag so every series pill has its own colour. */
+private fun seriesAccent(name: String): Color {
+    var hash = 0
+    for (ch in name.lowercase(Locale.ROOT)) hash = hash * 31 + ch.code
+    val idx = ((hash % SeriesAccents.size) + SeriesAccents.size) % SeriesAccents.size
+    return SeriesAccents[idx]
 }

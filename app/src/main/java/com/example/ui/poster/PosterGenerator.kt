@@ -65,6 +65,7 @@ enum class PosterTheme(
 data class PosterOptions(
     val theme: PosterTheme = PosterTheme.DARK,
     val selectedTiers: Set<String> = emptySet(),
+    val selectedSeries: Set<String> = emptySet(),
     val selectedSkinKeys: Set<String>? = null,
     val maxSkins: Int = 40,
     val showLabels: Boolean = true,
@@ -126,7 +127,19 @@ object PosterGenerator {
     private const val BAR_Y = 726
     private const val GRID_Y = 796
 
-    val TIER_PRIORITY = listOf("legend", "grand", "exquisite", "deluxe", "exceptional", "common")
+    val TIER_PRIORITY = listOf(
+        "legend",
+        "grand",
+        "exquisite",
+        "deluxe",
+        "supreme",
+        "exceptional",
+        "common",
+    )
+
+    /** Moonton tag/series of a skin, falling back to the API `group` and then "Lainnya". */
+    fun skinTag(skin: SkinItem): String =
+        skin.series.trim().ifBlank { skin.group.trim().ifBlank { "Lainnya" } }
 
     fun skinSelectionKey(skin: SkinItem): String =
         "${skin.hero.trim()}::${skin.name.trim()}::${skin.tier.trim().lowercase(Locale.ROOT)}"
@@ -155,10 +168,17 @@ object PosterGenerator {
             }
             else -> sorted
         }
-        return if (options.selectedSkinKeys == null && options.maxSkins > 0) {
-            filtered.take(options.maxSkins)
-        } else {
+        val bySeries = if (options.selectedSeries.isEmpty()) {
             filtered
+        } else {
+            val normalized = options.selectedSeries.map { it.trim().lowercase(Locale.ROOT) }.toSet()
+            val tagged = filtered.filter { skinTag(it).lowercase(Locale.ROOT) in normalized }
+            if (tagged.isNotEmpty()) tagged else filtered
+        }
+        return if (options.selectedSkinKeys == null && options.maxSkins > 0) {
+            bySeries.take(options.maxSkins)
+        } else {
+            bySeries
         }
     }
 
@@ -460,6 +480,12 @@ object PosterGenerator {
         }
         val barTitle = when {
             options.selectedSkinKeys != null -> "KOLEKSI SKIN PILIHAN"
+            options.selectedSeries.isNotEmpty() -> {
+                val joined = options.selectedSeries
+                    .sorted()
+                    .joinToString(" · ") { it.uppercase(Locale.ROOT) }
+                "KOLEKSI TAG $joined"
+            }
             options.selectedTiers.isNotEmpty() -> {
                 val joined = options.selectedTiers
                     .sortedBy { t -> TIER_PRIORITY.indexOf(t).let { if (it >= 0) it else 99 } }

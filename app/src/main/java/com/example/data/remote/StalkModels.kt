@@ -77,6 +77,8 @@ data class SkinItem(
     val name: String = "",
     val tier: String = "Standard",
     val series: String = "Lainnya",
+    val group: String = "",
+    val premium: Boolean = false,
     val code: String = "",
     val painted: Boolean = false,
     val img: String? = null,
@@ -85,6 +87,9 @@ data class SkinItem(
 
 data class SkinsSummary(
     val total: Int = 0,
+    val premium: Int = 0,
+    val painted: Int = 0,
+    val untagged: Int = 0,
     @Json(name = "by_tier") val byTier: Map<String, Int> = emptyMap(),
     @Json(name = "by_series") val bySeries: List<SeriesEntry> = emptyList(),
 )
