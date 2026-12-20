@@ -53,14 +53,15 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithContent
@@ -80,11 +81,13 @@ import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.PointerId
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -99,6 +102,7 @@ import com.example.ui.components.ActiveProfileMiniBar
 import com.example.ui.components.EdgeBlurPosition
 import com.example.ui.components.GlassNavItem
 import com.example.ui.components.LaunchSplashOverlay
+import com.example.ui.components.LiquidCursorState
 import com.example.ui.components.LiquidGlassBottomBar
 import com.example.ui.components.LiquidGlassContainer
 import com.example.ui.components.LiquidGlassRegion
@@ -117,7 +121,9 @@ import com.example.ui.screens.StalkScreen
 import com.example.ui.screens.StatsScreen
 import com.example.ui.theme.ArchiveStalkTheme
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+import kotlin.math.exp
 
 private data class NavDestination(
     val tab: AppTab,
@@ -165,10 +171,49 @@ class MainActivity : ComponentActivity() {
                 var backdropOffsetInRoot by remember { mutableStateOf(Offset.Zero) }
                 val glassRegions = remember { mutableStateMapOf<Any, LiquidGlassRegion>() }
 
-                var cursorPosition by remember { mutableStateOf(Offset.Unspecified) }
-                var isCursorPressed by remember { mutableStateOf(false) }
-                var isCursorDragging by remember { mutableStateOf(false) }
-                var cursorPulseCount by remember { mutableIntStateOf(0) }
+                val cursorState = remember { LiquidCursorState() }
+                var rootSize by remember { mutableStateOf(IntSize.Zero) }
+
+                LaunchedEffect(Unit) {
+                    var lastNanos = 0L
+                    while (coroutineContext.isActive) {
+                        withFrameNanos { frameNanos ->
+                            if (rootSize.width <= 0 || rootSize.height <= 0) {
+                                lastNanos = frameNanos
+                                return@withFrameNanos
+                            }
+                            val target = if (cursorState.targetPosition == Offset.Unspecified) {
+                                Offset(rootSize.width * 0.5f, rootSize.height * 0.56f)
+                            } else {
+                                cursorState.targetPosition
+                            }
+                            val current = cursorState.renderedPosition
+                            if (current == Offset.Unspecified) {
+                                cursorState.renderedPosition = target
+                                lastNanos = frameNanos
+                                return@withFrameNanos
+                            }
+
+                            val dt = if (lastNanos == 0L) 0.016f
+                            else ((frameNanos - lastNanos) / 1_000_000_000f).coerceIn(0.001f, 0.05f)
+                            lastNanos = frameNanos
+
+                            val diff = target - current
+                            val dist = diff.getDistance()
+                            if (dist <= 0.35f) {
+                                if (current != target) {
+                                    cursorState.renderedPosition = target
+                                }
+                            } else if (cursorState.isDragging) {
+                                val factor = 1f - exp(-46f * dt)
+                                cursorState.renderedPosition = current + diff * factor
+                            } else {
+                                val factor = 1f - exp(-11f * dt)
+                                cursorState.renderedPosition = current + diff * factor
+                            }
+                        }
+                    }
+                }
 
                 androidx.compose.runtime.LaunchedEffect(showLaunchSplash, settingsLoaded) {
                     if (!showLaunchSplash && settingsLoaded && !autoToastChecked) {
@@ -187,6 +232,7 @@ class MainActivity : ComponentActivity() {
                 Box(
                     modifier = Modifier
                         .fillMaxSize()
+                        .onSizeChanged { rootSize = it }
                         .pointerInput(Unit) {
                             awaitPointerEventScope {
                                 var activeId: PointerId? = null
@@ -198,21 +244,21 @@ class MainActivity : ComponentActivity() {
                                     } ?: event.changes.firstOrNull { it.pressed }
 
                                     if (tracked != null) {
-                                        if (!isCursorPressed || tracked.id != activeId) {
+                                        if (!cursorState.isPressed || tracked.id != activeId) {
                                             activeId = tracked.id
                                             downPos = tracked.position
-                                            isCursorPressed = true
-                                            isCursorDragging = false
-                                            cursorPulseCount += 1
+                                            cursorState.isPressed = true
+                                            cursorState.isDragging = false
+                                            cursorState.pulseCount += 1
                                         }
-                                        cursorPosition = tracked.position
-                                        if ((tracked.position - downPos).getDistance() > 8f) {
-                                            isCursorDragging = true
+                                        cursorState.targetPosition = tracked.position
+                                        if ((tracked.position - downPos).getDistance() > 6f) {
+                                            cursorState.isDragging = true
                                         }
                                     } else {
                                         activeId = null
-                                        isCursorPressed = false
-                                        isCursorDragging = false
+                                        cursorState.isPressed = false
+                                        cursorState.isDragging = false
                                     }
                                 }
                             }
@@ -224,10 +270,7 @@ class MainActivity : ComponentActivity() {
                         backdropLayer = backdropLayer,
                         backdropOffsetInRoot = backdropOffsetInRoot,
                         onBackdropPositioned = { backdropOffsetInRoot = it },
-                        cursorPosition = cursorPosition,
-                        isCursorPressed = isCursorPressed,
-                        isCursorDragging = isCursorDragging,
-                        cursorPulseCount = cursorPulseCount,
+                        cursorState = cursorState,
                         drawRootCursor = !showLaunchSplash && !showStartupToasts,
                         onOpenStartupToasts = {
                             viewModel.resetStartupToastSnooze()
@@ -251,19 +294,13 @@ class MainActivity : ComponentActivity() {
                                 rootSnackbarHost.showSnackbar(message)
                             }
                         },
-                        cursorPosition = cursorPosition,
-                        isCursorPressed = isCursorPressed,
-                        isCursorDragging = isCursorDragging,
-                        cursorPulseCount = cursorPulseCount,
+                        cursorState = cursorState,
                         backdropLayer = backdropLayer,
                         backdropOffsetInRoot = backdropOffsetInRoot,
                     )
                     if (!showLaunchSplash && Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
                         LiquidGlassTouchCursorOverlay(
-                            cursorPosition = cursorPosition,
-                            isPressed = isCursorPressed,
-                            isDragging = isCursorDragging,
-                            pulseCount = cursorPulseCount,
+                            cursorState = cursorState,
                             backdropLayer = backdropLayer,
                             backdropOffsetInRoot = backdropOffsetInRoot,
                             targetLayer = if (showStartupToasts) 1 else 0,
@@ -284,10 +321,7 @@ private fun Kk6ayApp(
     backdropLayer: GraphicsLayer,
     backdropOffsetInRoot: Offset,
     onBackdropPositioned: (Offset) -> Unit,
-    cursorPosition: Offset,
-    isCursorPressed: Boolean,
-    isCursorDragging: Boolean,
-    cursorPulseCount: Int,
+    cursorState: LiquidCursorState,
     drawRootCursor: Boolean,
     onOpenStartupToasts: () -> Unit,
 ) {
@@ -713,10 +747,7 @@ private fun Kk6ayApp(
                     UnifiedLiquidGlassOverlay(
                         targetLayer = 0,
                         drawCursor = drawRootCursor,
-                        cursorPosition = cursorPosition,
-                        isPressed = isCursorPressed,
-                        isDragging = isCursorDragging,
-                        pulseCount = cursorPulseCount,
+                        cursorState = cursorState,
                         backdropLayer = backdropLayer,
                         backdropOffsetInRoot = backdropOffsetInRoot,
                     )

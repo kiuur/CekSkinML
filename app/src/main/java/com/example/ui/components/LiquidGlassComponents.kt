@@ -97,6 +97,8 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlin.math.acos
 import kotlin.math.atan2
+import androidx.compose.runtime.Stable
+import androidx.compose.ui.layout.onSizeChanged
 import kotlin.math.cos
 import kotlin.math.exp
 import kotlin.math.hypot
@@ -104,6 +106,15 @@ import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.roundToInt
 import kotlin.math.sin
+
+@Stable
+class LiquidCursorState {
+    var targetPosition by mutableStateOf(Offset.Unspecified)
+    var renderedPosition by mutableStateOf(Offset.Unspecified)
+    var isPressed by mutableStateOf(false)
+    var isDragging by mutableStateOf(false)
+    var pulseCount by mutableIntStateOf(0)
+}
 
 data class LiquidGlassRegion(
     val rect: Rect,
@@ -1182,10 +1193,7 @@ half4 main(float2 fragCoord) {
 fun UnifiedLiquidGlassOverlay(
     targetLayer: Int,
     drawCursor: Boolean,
-    cursorPosition: Offset,
-    isPressed: Boolean,
-    isDragging: Boolean,
-    pulseCount: Int,
+    cursorState: LiquidCursorState,
     backdropLayer: GraphicsLayer?,
     backdropOffsetInRoot: Offset,
     scrimAlpha: Float = 0f,
@@ -1197,17 +1205,21 @@ fun UnifiedLiquidGlassOverlay(
     val regions = LocalLiquidGlassRegions.current
     val baseRadiusPx = with(density) { 20.dp.toPx() }
 
+    val isPressed = cursorState.isPressed
+    val isDragging = cursorState.isDragging
+    val pulseCount = cursorState.pulseCount
+
     var isTapHolding by remember { mutableStateOf(false) }
     LaunchedEffect(pulseCount, isPressed) {
         if (pulseCount > 0) {
             isTapHolding = true
             if (!isPressed) {
-                delay(150L)
+                delay(180L)
                 isTapHolding = false
             }
         }
     }
-    val isActive = isPressed || isDragging || isTapHolding
+    val cursorEngaged = isPressed || isDragging || isTapHolding
 
     val cursorScale by animateFloatAsState(
         targetValue = when {
@@ -1222,7 +1234,7 @@ fun UnifiedLiquidGlassOverlay(
         label = "unified_cursor_scale",
     )
     val cursorActiveAnim by animateFloatAsState(
-        targetValue = if (isActive) 1f else 0f,
+        targetValue = if (cursorEngaged) 1f else 0f,
         animationSpec = spring(
             dampingRatio = 0.72f,
             stiffness = Spring.StiffnessMediumLow,
@@ -1232,71 +1244,22 @@ fun UnifiedLiquidGlassOverlay(
 
     val shader = remember { RuntimeShader(LIQUID_GLASS_METABALL_AGSL) }
     var overlayOffsetInRoot by remember { mutableStateOf(Offset.Zero) }
-    var overlaySize by remember { mutableStateOf(IntSize.Zero) }
-    var renderedCursor by remember { mutableStateOf(Offset.Unspecified) }
-
-    val latestCursorInput by rememberUpdatedState(cursorPosition)
-    val latestOverlaySize by rememberUpdatedState(overlaySize)
-    val latestOverlayOffset by rememberUpdatedState(overlayOffsetInRoot)
-    val latestDragging by rememberUpdatedState(isDragging)
-
-    LaunchedEffect(Unit) {
-        var lastNanos = 0L
-        while (isActive) {
-            withFrameNanos { frameNanos ->
-                val size = latestOverlaySize
-                if (size.width <= 0 || size.height <= 0) {
-                    lastNanos = frameNanos
-                    return@withFrameNanos
-                }
-                val input = latestCursorInput
-                val target = if (input == Offset.Unspecified) {
-                    Offset(size.width * 0.5f, size.height * 0.56f)
-                } else {
-                    input - latestOverlayOffset
-                }
-
-                if (renderedCursor == Offset.Unspecified) {
-                    renderedCursor = target
-                    lastNanos = frameNanos
-                    return@withFrameNanos
-                }
-
-                val dt = if (lastNanos == 0L) 0.016f
-                else ((frameNanos - lastNanos) / 1_000_000_000f).coerceIn(0.001f, 0.05f)
-                lastNanos = frameNanos
-
-                val diff = target - renderedCursor
-                val dist = diff.getDistance()
-                if (dist <= 0.35f) {
-                    if (renderedCursor != target) {
-                        renderedCursor = target
-                    }
-                } else {
-                    val speed = if (latestDragging) 44f else 15f
-                    val factor = 1f - exp(-speed * dt)
-                    renderedCursor += diff * factor
-                }
-            }
-        }
-    }
 
     Box(
         modifier = modifier
             .fillMaxSize()
             .onGloballyPositioned { coords ->
                 overlayOffsetInRoot = coords.positionInRoot()
-                overlaySize = coords.size
             }
             .graphicsLayer {
                 val width = size.width.coerceAtLeast(1f)
                 val height = size.height.coerceAtLeast(1f)
-                val resolvedCursor = if (renderedCursor != Offset.Unspecified) {
-                    renderedCursor
-                } else if (cursorPosition == Offset.Unspecified) {
-                    Offset(width * 0.5f, height * 0.56f)
-                } else {
-                    cursorPosition - overlayOffsetInRoot
+                val livePos = cursorState.renderedPosition
+                val fallbackPos = cursorState.targetPosition
+                val resolvedCursor = when {
+                    livePos != Offset.Unspecified -> livePos - overlayOffsetInRoot
+                    fallbackPos != Offset.Unspecified -> fallbackPos - overlayOffsetInRoot
+                    else -> Offset(width * 0.5f, height * 0.56f)
                 }
                 val layerRegions = regions?.values
                     ?.filter { it.layer == targetLayer && it.rect.width > 1f && it.rect.height > 1f }
@@ -1352,10 +1315,7 @@ fun UnifiedLiquidGlassOverlay(
  */
 @Composable
 fun LiquidGlassTouchCursorOverlay(
-    cursorPosition: Offset,
-    isPressed: Boolean,
-    isDragging: Boolean,
-    pulseCount: Int,
+    cursorState: LiquidCursorState,
     backdropLayer: GraphicsLayer?,
     backdropOffsetInRoot: Offset,
     targetLayer: Int = 0,
@@ -1368,19 +1328,23 @@ fun LiquidGlassTouchCursorOverlay(
     val baseSizePx = with(density) { baseSize.toPx() }
     val baseRadiusPx = baseSizePx / 2f
 
+    val isPressed = cursorState.isPressed
+    val isDragging = cursorState.isDragging
+    val pulseCount = cursorState.pulseCount
+
     var isTapHolding by remember { mutableStateOf(false) }
 
     LaunchedEffect(pulseCount, isPressed) {
         if (pulseCount > 0) {
             isTapHolding = true
             if (!isPressed) {
-                delay(150L)
+                delay(180L)
                 isTapHolding = false
             }
         }
     }
 
-    val isActive = isPressed || isDragging || isTapHolding
+    val cursorEngaged = isPressed || isDragging || isTapHolding
 
     val cursorScale by animateFloatAsState(
         targetValue = when {
@@ -1396,7 +1360,7 @@ fun LiquidGlassTouchCursorOverlay(
     )
 
     val chromaticIntensity by animateFloatAsState(
-        targetValue = if (isActive) 1f else 0.45f,
+        targetValue = if (cursorEngaged) 1f else 0.45f,
         animationSpec = spring(
             dampingRatio = 0.72f,
             stiffness = Spring.StiffnessMediumLow,
@@ -1453,51 +1417,13 @@ fun LiquidGlassTouchCursorOverlay(
     BoxWithConstraints(modifier = modifier.fillMaxSize()) {
         val widthPx = with(density) { maxWidth.toPx() }
         val heightPx = with(density) { maxHeight.toPx() }
-        val targetPos = if (cursorPosition == Offset.Unspecified) {
-            Offset(widthPx * 0.5f, heightPx * 0.56f)
-        } else {
-            cursorPosition
+        val livePos = cursorState.renderedPosition
+        val fallbackPos = cursorState.targetPosition
+        val resolvedPos = when {
+            livePos != Offset.Unspecified -> livePos
+            fallbackPos != Offset.Unspecified -> fallbackPos
+            else -> Offset(widthPx * 0.5f, heightPx * 0.56f)
         }
-        var renderedPos by remember { mutableStateOf(Offset.Unspecified) }
-        val latestTargetPos by rememberUpdatedState(targetPos)
-        val latestBoundsValid by rememberUpdatedState(widthPx > 0f && heightPx > 0f)
-        val latestDragging by rememberUpdatedState(isDragging)
-
-        LaunchedEffect(Unit) {
-            var lastNanos = 0L
-            while (isActive) {
-                withFrameNanos { frameNanos ->
-                    if (!latestBoundsValid) {
-                        lastNanos = frameNanos
-                        return@withFrameNanos
-                    }
-                    val target = latestTargetPos
-                    if (renderedPos == Offset.Unspecified) {
-                        renderedPos = target
-                        lastNanos = frameNanos
-                        return@withFrameNanos
-                    }
-
-                    val dt = if (lastNanos == 0L) 0.016f
-                    else ((frameNanos - lastNanos) / 1_000_000_000f).coerceIn(0.001f, 0.05f)
-                    lastNanos = frameNanos
-
-                    val diff = target - renderedPos
-                    val dist = diff.getDistance()
-                    if (dist <= 0.35f) {
-                        if (renderedPos != target) {
-                            renderedPos = target
-                        }
-                    } else {
-                        val speed = if (latestDragging) 44f else 15f
-                        val factor = 1f - exp(-speed * dt)
-                        renderedPos += diff * factor
-                    }
-                }
-            }
-        }
-
-        val resolvedPos = if (renderedPos != Offset.Unspecified) renderedPos else targetPos
 
         val liveRadius = baseRadiusPx * cursorScale
         val activeLayerRegions = regions?.values?.filter { it.layer == targetLayer }.orEmpty()
