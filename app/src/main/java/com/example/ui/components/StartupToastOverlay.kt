@@ -85,10 +85,7 @@ fun StartupToastOverlay(
     onDismiss: () -> Unit,
     onSnoozeFiveDays: () -> Unit,
     onShowFeedback: (String) -> Unit,
-    cursorPosition: Offset = Offset.Unspecified,
-    isCursorPressed: Boolean = false,
-    isCursorDragging: Boolean = false,
-    cursorPulseCount: Int = 0,
+    cursorState: LiquidCursorState,
     backdropLayer: GraphicsLayer? = null,
     backdropOffsetInRoot: Offset = Offset.Zero,
 ) {
@@ -167,10 +164,7 @@ fun StartupToastOverlay(
                 UnifiedLiquidGlassOverlay(
                     targetLayer = 1,
                     drawCursor = true,
-                    cursorPosition = cursorPosition,
-                    isPressed = isCursorPressed,
-                    isDragging = isCursorDragging,
-                    pulseCount = cursorPulseCount,
+                    cursorState = cursorState,
                     backdropLayer = backdropLayer,
                     backdropOffsetInRoot = backdropOffsetInRoot,
                     scrimAlpha = 0.28f,
