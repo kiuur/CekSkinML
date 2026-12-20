@@ -570,6 +570,18 @@ private fun MinimalCreditsGroup(
             onClick = null,
             testTag = "credit_szee",
         )
+        HorizontalDivider(
+            modifier = Modifier.padding(start = 72.dp, end = 16.dp),
+            thickness = 0.75.dp,
+            color = MaterialTheme.colorScheme.outlineVariant,
+        )
+        MinimalCreditRow(
+            name = "weirdsync",
+            subtitle = "Pemburu Burassa • @weirdsync",
+            avatarUrl = "https://github.com/weirdsync.png",
+            onClick = { openLink("https://github.com/weirdsync") },
+            testTag = "credit_weirdsync",
+        )
     }
 }
 
