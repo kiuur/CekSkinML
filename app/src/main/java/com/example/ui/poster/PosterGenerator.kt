@@ -1128,17 +1128,19 @@ object PosterGenerator {
         val tw = spacedWidth(title, headPaint, 5f)
         drawSpaced(canvas, (x0 + x1) / 2f - tw / 2f, y0 + 20f, title, headPaint, 5f)
 
-        val seriesList = response.skins
+        val seriesList: List<Pair<String, Int>> = response.skins
             .groupingBy { skinTag(it) }
             .eachCount()
             .entries
             .sortedByDescending { it.value }
             .map { it.key to it.value }
-            .takeIf { it.isNotEmpty() }
-            ?: response.skinsSummary?.bySeries
-                ?.filter { it.count > 0 }
-                ?.sortedByDescending { it.count }
-                ?.map { it.name to it.count }
+            .ifEmpty {
+                response.skinsSummary?.bySeries
+                    ?.filter { it.count > 0 }
+                    ?.sortedByDescending { it.count }
+                    ?.map { it.name to it.count }
+                    .orEmpty()
+            }
 
         val maxCount = max(1, seriesList.maxOfOrNull { it.second } ?: 1).toFloat()
         val pad = 16f
