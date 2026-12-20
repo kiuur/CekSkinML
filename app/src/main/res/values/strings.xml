@@ -1,0 +1,98 @@
+<resources>
+    <string name="app_name">kk6ay</string>
+    <string name="tagline">Profil &amp; Koleksi MLBB</string>
+
+    <!-- Navigation (4 tabs) -->
+    <string name="nav_home">Home</string>
+    <string name="nav_search">Search</string>
+    <string name="nav_history">History</string>
+    <string name="nav_settings">Settings</string>
+
+    <!-- Home -->
+    <string name="home_welcome_title">Selamat Datang di kk6ay</string>
+    <string name="home_welcome_subtitle">Cari pemain lewat nickname atau periksa akun langsung dengan User ID dan Zone ID.</string>
+    <string name="home_action_search">Cari Pemain</string>
+    <string name="home_action_stalk">Cek ID</string>
+    <string name="home_recent_title">Riwayat Pencarian</string>
+    <string name="home_skins_title">Galeri Skin</string>
+    <string name="user_id_label">User ID</string>
+    <string name="user_id_hint">Masukkan User ID</string>
+    <string name="zone_id_label">Zone ID</string>
+    <string name="zone_id_hint">Masukkan Zone ID</string>
+    <string name="btn_stalk">Periksa Akun</string>
+    <string name="btn_retry">Coba Lagi</string>
+    <string name="btn_view_all_skins">Lihat Semua</string>
+    <string name="btn_refresh">Segarkan</string>
+    <string name="loading_title">Memindai Profil…</string>
+    <string name="loading_subtitle">Proses pemindaian dapat memakan waktu hingga 30 detik jika belum ter-cache.</string>
+    <string name="section_identity">Identitas Pemain</string>
+    <string name="section_skin_stats">Statistik Skin</string>
+    <string name="section_quick_stats">Ringkasan</string>
+
+    <!-- Search -->
+    <string name="search_title">Search</string>
+    <string name="search_subtitle">Cari berdasarkan nickname atau User ID</string>
+    <string name="search_input_hint">Nickname atau User ID…</string>
+    <string name="search_zone_optional_hint">Zone ID (opsional)</string>
+    <string name="search_button">Cari</string>
+    <string name="search_empty_title">Cari Pemain</string>
+    <string name="search_empty_subtitle">Kamu dapat mencari pemain melalui nickname atau ID saja.</string>
+    <string name="search_no_results">Tidak ada pemain yang ditemukan.</string>
+    <string name="search_loading">Mencari pemain…</string>
+
+    <!-- Skins -->
+    <string name="skins_search_hint">Cari hero, nama skin, atau seri…</string>
+    <string name="skins_empty_title">Belum Ada Koleksi</string>
+    <string name="skins_empty_subtitle">Periksa profil terlebih dahulu untuk melihat koleksi skin.</string>
+    <string name="skins_no_match">Tidak ada skin yang cocok.</string>
+    <string name="skin_code_label">Kode Skin</string>
+    <string name="skin_painted_yes">Painted</string>
+    <string name="skin_painted_no">Original</string>
+
+    <!-- Stats -->
+    <string name="stats_empty_title">Statistik Belum Tersedia</string>
+    <string name="stats_empty_subtitle">Data rank, jumlah match, dan seri skin muncul setelah kamu memeriksa akun.</string>
+    <string name="stats_rank_card">Peringkat Saat Ini</string>
+    <string name="stats_highest_rank">Tertinggi</string>
+    <string name="stats_tier_distribution">Distribusi Skin</string>
+    <string name="stats_series_breakdown">Seri Skin Terbanyak</string>
+    <string name="stats_account_metrics">Metrik Akun</string>
+
+    <!-- History -->
+    <string name="history_title">History</string>
+    <string name="history_empty_title">Riwayat Masih Kosong</string>
+    <string name="history_empty_subtitle">Akun yang kamu periksa akan tersimpan lokal di sini agar bisa dibuka kembali dengan cepat.</string>
+    <string name="history_filter_all">Semua</string>
+    <string name="history_filter_fav">Favorit</string>
+    <string name="history_clear_all">Hapus Semua</string>
+    <string name="history_clear_confirm_title">Hapus seluruh riwayat?</string>
+    <string name="history_clear_confirm_msg">Semua snapshot akun lokal akan dihapus permanen.</string>
+    <string name="btn_cancel">Batal</string>
+    <string name="btn_delete">Hapus</string>
+
+    <!-- Settings -->
+    <string name="settings_title">Settings</string>
+    <string name="settings_section_archive">Analisis</string>
+    <string name="settings_item_stats">Statistik Favorit</string>
+    <string name="settings_item_stats_desc">Rank, match, dan seri skin dari akun favorit</string>
+    <string name="settings_section_theme">Tampilan</string>
+    <string name="settings_theme_mode">Mode Tema</string>
+    <string name="settings_mode_system">Sistem</string>
+    <string name="settings_mode_dark">Hitam</string>
+    <string name="settings_mode_light">Terang</string>
+    <string name="settings_dynamic_color">Warna Dinamis</string>
+    <string name="settings_dynamic_color_desc">Menyesuaikan palet warna sistem (Material You)</string>
+    <string name="settings_about">Tentang kk6ay</string>
+    <string name="settings_about_desc">Aplikasi inspeksi profil, pencarian pemain, dan galeri skin MLBB dengan desain modern Material 3.</string>
+
+    <!-- Content descriptions -->
+    <string name="cd_avatar">Foto profil pemain</string>
+    <string name="cd_skin_image">Gambar potret skin</string>
+    <string name="cd_favorite">Tandai favorit</string>
+    <string name="cd_copy">Salin</string>
+    <string name="cd_share">Bagikan</string>
+    <string name="cd_clear">Bersihkan input</string>
+    <string name="cd_delete">Hapus riwayat</string>
+    <string name="cd_close">Tutup</string>
+    <string name="cd_back">Kembali</string>
+</resources>
