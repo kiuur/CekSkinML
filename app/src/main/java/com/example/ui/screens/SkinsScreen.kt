@@ -242,6 +242,8 @@ fun SkinsScreen(
                 EmptyStateView(
                     title = stringResource(R.string.skins_no_match),
                     subtitle = "Coba kata kunci hero, nama skin, atau seri lainnya.",
+                    imageRes = R.drawable.img_skins_empty,
+                    isSticker = true,
                     actionLabel = "Reset",
                     onAction = { onQueryChange("") },
                 )
