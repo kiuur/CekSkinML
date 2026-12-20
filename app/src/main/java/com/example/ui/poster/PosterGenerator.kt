@@ -1256,7 +1256,12 @@ object PosterGenerator {
         canvas.drawRoundRect(rect, radius, radius, cardPaint)
 
         if (art != null) {
-            val cropped = coverBitmap(art, w, h)
+            // Splash art is wide: zoom into head/torso so skin cards match the old close-up cards.
+            val cropped = if (art.width > art.height * 1.2f) {
+                coverBitmap(art, w, h, zoom = 1.5f, focusY = 0.26f)
+            } else {
+                coverBitmap(art, w, h)
+            }
             drawRoundedBitmap(canvas, cropped, x.toFloat(), y.toFloat(), w.toFloat(), h.toFloat(), radius)
             cropped.recycle()
         } else {
@@ -1429,13 +1434,17 @@ object PosterGenerator {
     /**
      * Port of poster.py cover() + focus_x() head/detail-biased crop.
      */
-    private fun coverBitmap(src: Bitmap, targetW: Int, targetH: Int): Bitmap {
-        val ratio = max(targetW.toFloat() / src.width, targetH.toFloat() / src.height)
+    private fun coverBitmap(src: Bitmap, targetW: Int, targetH: Int, zoom: Float = 1f, focusY: Float = 0.5f): Bitmap {
+        val ratio = max(targetW.toFloat() / src.width, targetH.toFloat() / src.height) * zoom.coerceAtLeast(1f)
         val nw = max(targetW, (src.width * ratio + 0.5f).toInt())
         val nh = max(targetH, (src.height * ratio + 0.5f).toInt())
         val scaled = Bitmap.createScaledBitmap(src, nw, nh, true)
         val cropX = if (nw > targetW + 6) focusX(scaled, targetW) else (nw - targetW) / 2
-        val cropY = (nh - targetH) / 2
+        val cropY = if (nh > targetH + 6) {
+            ((nh - targetH) * focusY.coerceIn(0f, 1f)).toInt()
+        } else {
+            (nh - targetH) / 2
+        }
         val out = Bitmap.createBitmap(
             scaled,
             cropX.coerceIn(0, max(0, nw - targetW)),
