@@ -136,6 +136,7 @@ fun PosterGeneratorDialog(
         )
     }
     var showSkinPicker by remember { mutableStateOf(false) }
+    var showAllTags by remember { mutableStateOf(false) }
     var renderTrigger by remember { mutableIntStateOf(0) }
     var isGenerating by remember { mutableStateOf(true) }
     var isSaving by remember { mutableStateOf(false) }
@@ -526,7 +527,8 @@ fun PosterGeneratorDialog(
                             horizontalArrangement = Arrangement.spacedBy(8.dp),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
-                            availableSeries.forEach { (series, count) ->
+                            val visibleSeries = if (showAllTags) availableSeries else availableSeries.take(14)
+                            visibleSeries.forEach { (series, count) ->
                                 val isSelected = options.selectedSkinKeys == null && series in options.selectedSeries
                                 PosterTierPill(
                                     label = series,
@@ -544,6 +546,19 @@ fun PosterGeneratorDialog(
                                         )
                                     },
                                     testTag = "poster_opt_series_${series.lowercase(Locale.ROOT).replace(' ', '_')}",
+                                )
+                            }
+                            if (availableSeries.size > 14) {
+                                PosterOptionChip(
+                                    label = if (showAllTags) {
+                                        "Sedikitkan Tag"
+                                    } else {
+                                        "Semua Tag (+${availableSeries.size - 14})"
+                                    },
+                                    selected = showAllTags,
+                                    enabled = !isGenerating,
+                                    onClick = { showAllTags = !showAllTags },
+                                    testTag = "poster_opt_series_more",
                                 )
                             }
                         }

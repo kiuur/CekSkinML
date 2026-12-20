@@ -137,9 +137,9 @@ object PosterGenerator {
         "common",
     )
 
-    /** Moonton tag/series of a skin, falling back to the API `group` and then "Lainnya". */
+    /** Collapsed Moonton tag family (Season, MSC, Neobeast, Collector, ...). */
     fun skinTag(skin: SkinItem): String =
-        skin.series.trim().ifBlank { skin.group.trim().ifBlank { "Lainnya" } }
+        skin.group.trim().ifBlank { skin.series.trim().ifBlank { "Lainnya" } }
 
     fun skinSelectionKey(skin: SkinItem): String =
         "${skin.hero.trim()}::${skin.name.trim()}::${skin.tier.trim().lowercase(Locale.ROOT)}"
@@ -1128,17 +1128,17 @@ object PosterGenerator {
         val tw = spacedWidth(title, headPaint, 5f)
         drawSpaced(canvas, (x0 + x1) / 2f - tw / 2f, y0 + 20f, title, headPaint, 5f)
 
-        val seriesList = response.skinsSummary?.bySeries
-            ?.filter { it.count > 0 }
-            ?.sortedByDescending { it.count }
-            ?.map { it.name to it.count }
-            ?.takeIf { it.isNotEmpty() }
-            ?: response.skins
-                .groupingBy { it.series.trim().ifBlank { "Lainnya" } }
-                .eachCount()
-                .entries
-                .sortedByDescending { it.value }
-                .map { it.key to it.value }
+        val seriesList = response.skins
+            .groupingBy { skinTag(it) }
+            .eachCount()
+            .entries
+            .sortedByDescending { it.value }
+            .map { it.key to it.value }
+            .takeIf { it.isNotEmpty() }
+            ?: response.skinsSummary?.bySeries
+                ?.filter { it.count > 0 }
+                ?.sortedByDescending { it.count }
+                ?.map { it.name to it.count }
 
         val maxCount = max(1, seriesList.maxOfOrNull { it.second } ?: 1).toFloat()
         val pad = 16f
