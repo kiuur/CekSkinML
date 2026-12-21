@@ -94,6 +94,10 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import coil.annotation.ExperimentalCoilApi
 import coil.imageLoader
+import com.example.network.NetworkMonitor
+import com.example.security.SecurityBlockedScreen
+import com.example.security.SecurityGuard
+import com.example.security.SecurityReport
 import com.example.ui.AppTab
 import com.example.ui.StalkUiState
 import com.example.ui.StalkViewModel
@@ -103,6 +107,7 @@ import com.example.ui.components.EdgeBlurPosition
 import com.example.ui.components.GlassNavItem
 import com.example.ui.components.LaunchSplashOverlay
 import com.example.ui.components.LiquidCursorState
+import com.example.ui.components.NoInternetScreen
 import com.example.ui.components.LiquidGlassBottomBar
 import com.example.ui.components.LiquidGlassContainer
 import com.example.ui.components.LiquidGlassRegion
@@ -140,9 +145,12 @@ private val appDestinations = listOf(
 )
 
 class MainActivity : ComponentActivity() {
+    private var securityReport by mutableStateOf<SecurityReport?>(null)
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        refreshSecurityCheck()
 
         val app = application as Kk6ayApplication
 
@@ -162,6 +170,34 @@ class MainActivity : ComponentActivity() {
                 colorPalette = settings.colorPalette,
                 dynamicColor = settings.dynamicColor,
             ) {
+                val activeSecurityReport = securityReport
+                if (activeSecurityReport?.isBlocked == true) {
+                    SecurityBlockedScreen(
+                        report = activeSecurityReport,
+                        onRecheck = { refreshSecurityCheck() },
+                        onExit = { finishAffinity() },
+                    )
+                    return@ArchiveStalkTheme
+                }
+
+                var manualOnlineOverride by remember { mutableStateOf<Boolean?>(null) }
+                val observedOnline by remember { NetworkMonitor.observeOnline(this@MainActivity) }
+                    .collectAsStateWithLifecycle(initialValue = NetworkMonitor.isOnline(this@MainActivity))
+                val isOnline = manualOnlineOverride ?: observedOnline
+
+                LaunchedEffect(observedOnline) {
+                    manualOnlineOverride = null
+                }
+
+                if (!isOnline) {
+                    NoInternetScreen(
+                        onRetry = {
+                            manualOnlineOverride = NetworkMonitor.isOnline(this@MainActivity)
+                        },
+                    )
+                    return@ArchiveStalkTheme
+                }
+
                 var showLaunchSplash by remember { mutableStateOf(!viewModel.hasActiveOrFinishedSession()) }
                 var autoToastChecked by remember { mutableStateOf(false) }
                 var showStartupToasts by remember { mutableStateOf(false) }
@@ -310,6 +346,15 @@ class MainActivity : ComponentActivity() {
                 }
             }
         }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        refreshSecurityCheck()
+    }
+
+    private fun refreshSecurityCheck() {
+        securityReport = SecurityGuard.inspect(this)
     }
 }
 

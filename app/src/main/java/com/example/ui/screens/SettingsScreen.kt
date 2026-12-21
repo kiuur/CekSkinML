@@ -2,6 +2,7 @@ package com.example.ui.screens
 
 import android.os.Build
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -67,11 +68,13 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
+import com.example.BuildConfig
 import com.example.R
 import com.example.data.local.AppColorPalette
 import com.example.data.local.AppSettings
@@ -461,45 +464,103 @@ fun SettingsScreen(
             }
         }
 
-        // Section: Tentang
+        // Section: Tentang & Versi
         item {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .framedCardSurface(cornerRadius = 20.dp)
-                    .padding(16.dp),
-                verticalAlignment = Alignment.Top,
-            ) {
-                Box(
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                SettingsGroupLabel("Tentang & Versi")
+                Column(
                     modifier = Modifier
-                        .size(36.dp)
-                        .clip(RoundedCornerShape(10.dp))
-                        .background(MaterialTheme.colorScheme.surfaceContainerHigh),
-                    contentAlignment = Alignment.Center,
+                        .fillMaxWidth()
+                        .framedCardSurface(cornerRadius = 20.dp)
+                        .testTag("settings_about_section"),
                 ) {
-                    Icon(
-                        imageVector = Icons.Rounded.Info,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.size(18.dp),
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(16.dp),
+                        verticalAlignment = Alignment.Top,
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .size(36.dp)
+                                .clip(RoundedCornerShape(10.dp))
+                                .background(MaterialTheme.colorScheme.surfaceContainerHigh),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.Info,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.size(18.dp),
+                            )
+                        }
+                        Spacer(modifier = Modifier.width(12.dp))
+                        Column(
+                            modifier = Modifier.weight(1f),
+                            verticalArrangement = Arrangement.spacedBy(3.dp),
+                        ) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                            ) {
+                                Text(
+                                    text = stringResource(R.string.settings_about),
+                                    style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
+                                    color = MaterialTheme.colorScheme.onSurface,
+                                    modifier = Modifier.weight(1f),
+                                )
+                                Box(
+                                    modifier = Modifier
+                                        .clip(RoundedCornerShape(8.dp))
+                                        .background(MaterialTheme.colorScheme.surfaceContainerHigh)
+                                        .padding(horizontal = 8.dp, vertical = 3.dp),
+                                ) {
+                                    Text(
+                                        text = "v${BuildConfig.VERSION_NAME}",
+                                        style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.SemiBold),
+                                        color = MaterialTheme.colorScheme.primary,
+                                    )
+                                }
+                            }
+                            Text(
+                                text = stringResource(R.string.settings_about_desc),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                    }
+
+                    HorizontalDivider(
+                        modifier = Modifier.padding(horizontal = 16.dp),
+                        thickness = 0.75.dp,
+                        color = MaterialTheme.colorScheme.outlineVariant,
                     )
-                }
-                Spacer(modifier = Modifier.width(12.dp))
-                Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                    Text(
-                        text = stringResource(R.string.settings_about),
-                        style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
-                        color = MaterialTheme.colorScheme.onSurface,
+
+                    SettingsInfoRow(
+                        label = "Versi",
+                        value = BuildConfig.VERSION_NAME,
+                        testTag = "settings_version_name",
                     )
-                    Text(
-                        text = stringResource(R.string.settings_about_desc),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    HorizontalDivider(
+                        modifier = Modifier.padding(horizontal = 16.dp),
+                        thickness = 0.75.dp,
+                        color = MaterialTheme.colorScheme.outlineVariant,
                     )
-                    Text(
-                        text = "kk6ay • Versi 1.0",
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.8f),
+                    SettingsInfoRow(
+                        label = "Build",
+                        value = BuildConfig.VERSION_CODE.toString(),
+                        testTag = "settings_version_code",
+                    )
+                    HorizontalDivider(
+                        modifier = Modifier.padding(horizontal = 16.dp),
+                        thickness = 0.75.dp,
+                        color = MaterialTheme.colorScheme.outlineVariant,
+                    )
+                    SettingsInfoRow(
+                        label = "Package",
+                        value = BuildConfig.APPLICATION_ID,
+                        testTag = "settings_package_id",
                     )
                 }
             }
@@ -520,17 +581,18 @@ private fun SettingsGroupLabel(title: String) {
 private data class CreditEntry(
     val name: String,
     val subtitle: String,
-    val avatarUrl: String,
+    val avatarUrl: String? = null,
+    val avatarRes: Int? = null,
     val link: String?,
     val testTag: String,
 )
 
 private fun creditEntries(): List<CreditEntry> = listOf(
-    CreditEntry("kyuurzy", "Developer", "https://github.com/kiuur.png", "https://github.com/kiuur", "credit_kyuurzy"),
-    CreditEntry("Szee", "my my my", "https://files.catbox.moe/b0vnfz.jpg", null, "credit_szee"),
-    CreditEntry("sanzy", "Contributor", "https://github.com/sanzydev.png", "https://github.com/sanzydev", "credit_sanzy"),
-    CreditEntry("CaliphCloud", "Cloud", "https://github.com/cabrata.png", "https://caliphcloud.web.id/", "credit_caliphcloud"),
-    CreditEntry("weirdsync", "Pemburu Burassa", "https://github.com/weirdsync.png", "https://github.com/weirdsync", "credit_weirdsync"),
+    CreditEntry("kyuurzy", "Developer", avatarUrl = "https://github.com/kiuur.png", link = "https://github.com/kiuur", testTag = "credit_kyuurzy"),
+    CreditEntry("Szee", "my my my", avatarRes = R.drawable.img_credit_szee, link = null, testTag = "credit_szee"),
+    CreditEntry("sanzy", "Contributor", avatarUrl = "https://github.com/sanzydev.png", link = "https://github.com/sanzydev", testTag = "credit_sanzy"),
+    CreditEntry("CaliphCloud", "Cloud", avatarUrl = "https://github.com/cabrata.png", link = "https://caliphcloud.web.id/", testTag = "credit_caliphcloud"),
+    CreditEntry("weirdsync", "Pemburu Burassa", avatarUrl = "https://github.com/weirdsync.png", link = "https://github.com/weirdsync", testTag = "credit_weirdsync"),
 )
 
 @Composable
@@ -555,6 +617,7 @@ private fun MinimalCreditsGroup(
                 name = entry.name,
                 subtitle = entry.subtitle,
                 avatarUrl = entry.avatarUrl,
+                avatarRes = entry.avatarRes,
                 onClick = entry.link?.let<String, () -> Unit> { link ->
                     { runCatching { uriHandler.openUri(link) } }
                 },
@@ -568,7 +631,8 @@ private fun MinimalCreditsGroup(
 private fun MinimalCreditRow(
     name: String,
     subtitle: String,
-    avatarUrl: String,
+    avatarUrl: String?,
+    avatarRes: Int?,
     onClick: (() -> Unit)?,
     testTag: String,
 ) {
@@ -583,6 +647,7 @@ private fun MinimalCreditRow(
     ) {
         SquareCreditAvatar(
             avatarUrl = avatarUrl,
+            avatarRes = avatarRes,
             contentDescription = name,
             sizeDp = 44,
         )
@@ -814,7 +879,8 @@ private fun ColorPaletteChip(
 
 @Composable
 private fun SquareCreditAvatar(
-    avatarUrl: String,
+    avatarUrl: String?,
+    avatarRes: Int?,
     contentDescription: String,
     sizeDp: Int,
 ) {
@@ -832,12 +898,21 @@ private fun SquareCreditAvatar(
             tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.45f),
             modifier = Modifier.size((sizeDp / 2).dp),
         )
-        AsyncImage(
-            model = avatarUrl,
-            contentDescription = contentDescription,
-            contentScale = ContentScale.Crop,
-            modifier = Modifier.fillMaxSize(),
-        )
+        if (avatarRes != null) {
+            Image(
+                painter = painterResource(id = avatarRes),
+                contentDescription = contentDescription,
+                contentScale = ContentScale.Crop,
+                modifier = Modifier.fillMaxSize(),
+            )
+        } else if (!avatarUrl.isNullOrBlank()) {
+            AsyncImage(
+                model = avatarUrl,
+                contentDescription = contentDescription,
+                contentScale = ContentScale.Crop,
+                modifier = Modifier.fillMaxSize(),
+            )
+        }
     }
 }
 
@@ -917,6 +992,36 @@ private fun SettingsOverviewCell(
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             maxLines = 1,
+        )
+    }
+}
+
+@Composable
+private fun SettingsInfoRow(
+    label: String,
+    value: String,
+    testTag: String,
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp, vertical = 12.dp)
+            .testTag(testTag),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.SpaceBetween,
+    ) {
+        Text(
+            text = label,
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Spacer(modifier = Modifier.width(12.dp))
+        Text(
+            text = value,
+            style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Medium),
+            color = MaterialTheme.colorScheme.onSurface,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
         )
     }
 }

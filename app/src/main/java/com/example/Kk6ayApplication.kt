@@ -3,6 +3,8 @@ package com.example
 import android.app.Activity
 import android.app.Application
 import android.os.Bundle
+import coil.ImageLoader
+import coil.ImageLoaderFactory
 import com.example.data.local.AppDatabase
 import com.example.data.local.ThemePreferences
 import com.example.data.remote.NetworkModule
@@ -13,7 +15,13 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 
-class Kk6ayApplication : Application() {
+class Kk6ayApplication : Application(), ImageLoaderFactory {
+
+    override fun newImageLoader(): ImageLoader {
+        return ImageLoader.Builder(this)
+            .okHttpClient(NetworkModule.imageOkHttpClient)
+            .build()
+    }
 
     val applicationScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 

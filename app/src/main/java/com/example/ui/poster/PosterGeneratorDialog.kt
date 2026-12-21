@@ -1,8 +1,6 @@
 package com.example.ui.poster
 
 import android.graphics.Bitmap
-import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -19,7 +17,6 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -37,7 +34,6 @@ import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Clear
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Download
-import androidx.compose.material.icons.rounded.GridView
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Share
@@ -66,12 +62,18 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.layer.drawLayer
+import androidx.compose.ui.graphics.rememberGraphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
@@ -266,11 +268,21 @@ fun PosterGeneratorDialog(
 
             HorizontalDivider(thickness = 0.75.dp, color = Color.White.copy(alpha = 0.10f))
 
-            // Preview area
+            // Preview area (recorded into backdropLayer for Liquid Glass dock refraction)
+            val posterBackdropLayer = rememberGraphicsLayer()
+            var posterBackdropOffset by remember { mutableStateOf(Offset.Zero) }
+
             Box(
                 modifier = Modifier
                     .weight(1f)
                     .fillMaxWidth()
+                    .onGloballyPositioned { posterBackdropOffset = it.positionInRoot() }
+                    .drawWithContent {
+                        posterBackdropLayer.record {
+                            this@drawWithContent.drawContent()
+                        }
+                        drawLayer(posterBackdropLayer)
+                    }
                     .padding(horizontal = 14.dp, vertical = 10.dp),
                 contentAlignment = Alignment.Center,
             ) {
@@ -400,35 +412,41 @@ fun PosterGeneratorDialog(
                 }
             }
 
-            // Bottom options & export bar
+            // Bottom options & export bar wrapped in sculpted Liquid Glass dock
             val activeSelectionCount = remember(options, response) {
                 PosterGenerator.selectSkinsForPoster(response, options).size
             }
-            Surface(
-                color = Color(0xFF0A0A0E),
-                modifier = Modifier.fillMaxWidth(),
+            val activeAccentColor = remember(options.theme) {
+                Color(options.theme.swatchAccentArgb)
+            }
+            PosterLiquidGlassDock(
+                accentColor = activeAccentColor,
+                cornerRadius = 24.dp,
+                backdropLayer = posterBackdropLayer,
+                backdropOffsetInRoot = posterBackdropOffset,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 10.dp, vertical = 8.dp),
             ) {
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .border(0.75.dp, Color.White.copy(alpha = 0.08f))
-                        .padding(horizontal = 16.dp, vertical = 10.dp),
-                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                        .padding(horizontal = 12.dp, vertical = 10.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
-                    // Row 1: Color palette capsule pills (Gelap, Putih, Biru Putih, Biru)
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .horizontalScroll(rememberScrollState()),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
+                    // Row 1: Color palette with gliding liquid glass droplet capsule
+                    PosterLiquidFilterRail(
+                        selectedKey = options.theme,
+                        accentColor = activeAccentColor,
+                        pillHeight = 34.dp,
+                    ) { registerItem ->
                         PosterTheme.entries.forEach { theme ->
-                            PosterThemeChip(
+                            LiquidPosterThemeChip(
                                 theme = theme,
                                 selected = options.theme == theme,
                                 enabled = !isGenerating,
                                 onClick = { options = options.copy(theme = theme) },
+                                onPositioned = { left, width -> registerItem(theme, left, width) },
                                 testTag = "poster_theme_${theme.name.lowercase()}",
                             )
                         }
@@ -438,7 +456,7 @@ fun PosterGeneratorDialog(
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(top = 2.dp),
+                            .padding(start = 4.dp, end = 4.dp, top = 2.dp),
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
@@ -449,27 +467,37 @@ fun PosterGeneratorDialog(
                                 fontWeight = FontWeight.SemiBold,
                                 letterSpacing = 0.9.sp,
                             ),
-                            color = Color.White.copy(alpha = 0.48f),
+                            color = Color.White.copy(alpha = 0.56f),
                         )
-                        Text(
-                            text = "$activeSelectionCount skin tampil",
-                            style = MaterialTheme.typography.labelSmall.copy(
-                                fontSize = 11.sp,
-                                fontWeight = FontWeight.Medium,
-                            ),
-                            color = MaterialTheme.colorScheme.primary.copy(alpha = 0.92f),
-                        )
+                        Box(
+                            modifier = Modifier
+                                .clip(CircleShape)
+                                .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.16f))
+                                .border(
+                                    width = 0.75.dp,
+                                    color = MaterialTheme.colorScheme.primary.copy(alpha = 0.40f),
+                                    shape = CircleShape,
+                                )
+                                .padding(horizontal = 8.dp, vertical = 2.dp),
+                        ) {
+                            Text(
+                                text = "$activeSelectionCount skin tampil",
+                                style = MaterialTheme.typography.labelSmall.copy(
+                                    fontSize = 10.5.sp,
+                                    fontWeight = FontWeight.SemiBold,
+                                ),
+                                color = Color.White.copy(alpha = 0.94f),
+                            )
+                        }
                     }
 
-                    // Row 2: Redesigned tier skin capsule selector & custom card picker
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .horizontalScroll(rememberScrollState()),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        PosterPickerActionButton(
+                    // Row 2: Liquid Glass tier skin filter rail & custom card picker
+                    PosterLiquidFilterRail(
+                        selectedKey = null,
+                        accentColor = MaterialTheme.colorScheme.primary,
+                        pillHeight = 36.dp,
+                    ) { _ ->
+                        LiquidPosterPickerActionButton(
                             customCount = options.selectedSkinKeys?.size,
                             enabled = !isGenerating && allSortedSkins.isNotEmpty(),
                             onClick = { showSkinPicker = true },
@@ -479,7 +507,7 @@ fun PosterGeneratorDialog(
                         val isAllMode = options.selectedSkinKeys == null &&
                             options.selectedTiers.isEmpty() &&
                             options.selectedSeries.isEmpty()
-                        PosterTierPill(
+                        LiquidPosterTierPill(
                             label = "Semua",
                             count = allSortedSkins.size,
                             accentColor = MaterialTheme.colorScheme.primary,
@@ -498,7 +526,7 @@ fun PosterGeneratorDialog(
                         availableTiers.forEach { (tier, count) ->
                             val isSelected = options.selectedSkinKeys == null && tier in options.selectedTiers
                             val displayName = tier.replaceFirstChar { it.uppercase(Locale.ROOT) }
-                            PosterTierPill(
+                            LiquidPosterTierPill(
                                 label = displayName,
                                 count = count,
                                 accentColor = tierColor(tier),
@@ -518,19 +546,17 @@ fun PosterGeneratorDialog(
                         }
                     }
 
-                    // Row 2b: Moonton skin tags (Epic, StarLight, Collector, Neobeast, KOF, ...)
+                    // Row 2b: Moonton skin tags (Epic, StarLight, Collector, Neobeast, KOF, ...) in Liquid Glass rail
                     if (availableSeries.isNotEmpty()) {
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .horizontalScroll(rememberScrollState()),
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
+                        PosterLiquidFilterRail(
+                            selectedKey = null,
+                            accentColor = MaterialTheme.colorScheme.primary,
+                            pillHeight = 36.dp,
+                        ) { _ ->
                             val visibleSeries = if (showAllTags) availableSeries else availableSeries.take(14)
                             visibleSeries.forEach { (series, count) ->
                                 val isSelected = options.selectedSkinKeys == null && series in options.selectedSeries
-                                PosterTierPill(
+                                LiquidPosterTierPill(
                                     label = series,
                                     count = count,
                                     accentColor = seriesAccent(series),
@@ -549,7 +575,7 @@ fun PosterGeneratorDialog(
                                 )
                             }
                             if (availableSeries.size > 14) {
-                                PosterOptionChip(
+                                LiquidPosterOptionChip(
                                     label = if (showAllTags) {
                                         "Sedikitkan Tag"
                                     } else {
@@ -564,7 +590,7 @@ fun PosterGeneratorDialog(
                         }
                     }
 
-                    // Row 3: Limit & label capsule pills
+                    // Row 3: Limit & label options with liquid droplet pills
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -575,7 +601,7 @@ fun PosterGeneratorDialog(
                         if (options.selectedSkinKeys == null) {
                             listOf(24, 40, 64, 0).forEach { limit ->
                                 val lbl = if (limit == 0) "Tanpa Batas" else "$limit Skin"
-                                PosterOptionChip(
+                                LiquidPosterOptionChip(
                                     label = lbl,
                                     selected = options.maxSkins == limit,
                                     enabled = !isGenerating,
@@ -584,7 +610,7 @@ fun PosterGeneratorDialog(
                                 )
                             }
                         }
-                        PosterOptionChip(
+                        LiquidPosterOptionChip(
                             label = if (options.showLabels) "Label: Ya" else "Label: Tidak",
                             selected = options.showLabels,
                             enabled = !isGenerating,
@@ -788,34 +814,50 @@ private fun PosterSkinPickerDialog(
 
             Spacer(modifier = Modifier.height(10.dp))
 
-            Row(
+            val pickerFilterAccent = activeTierFilter?.let { tierColor(it) } ?: MaterialTheme.colorScheme.primary
+            val pickerBackdropLayer = rememberGraphicsLayer()
+            var pickerBackdropOffset by remember { mutableStateOf(Offset.Zero) }
+
+            PosterLiquidGlassDock(
+                accentColor = pickerFilterAccent,
+                cornerRadius = 26.dp,
+                backdropLayer = pickerBackdropLayer,
+                backdropOffsetInRoot = pickerBackdropOffset,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .horizontalScroll(rememberScrollState())
                     .padding(horizontal = 16.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalAlignment = Alignment.CenterVertically,
             ) {
-                PosterTierPill(
-                    label = "Semua",
-                    count = allSkins.size,
-                    accentColor = MaterialTheme.colorScheme.primary,
-                    selected = activeTierFilter == null,
-                    enabled = true,
-                    onClick = { activeTierFilter = null },
-                    testTag = "poster_picker_filter_all",
-                )
-                availableTiers.forEach { (tier, count) ->
-                    val displayName = tier.replaceFirstChar { it.uppercase(Locale.ROOT) }
-                    PosterTierPill(
-                        label = displayName,
-                        count = count,
-                        accentColor = tierColor(tier),
-                        selected = activeTierFilter == tier,
+                PosterLiquidFilterRail(
+                    selectedKey = activeTierFilter ?: "__ALL__",
+                    accentColor = pickerFilterAccent,
+                    pillHeight = 36.dp,
+                    modifier = Modifier.padding(4.dp),
+                ) { registerItem ->
+                    LiquidPosterTierPill(
+                        label = "Semua",
+                        count = allSkins.size,
+                        accentColor = MaterialTheme.colorScheme.primary,
+                        selected = activeTierFilter == null,
                         enabled = true,
-                        onClick = { activeTierFilter = if (activeTierFilter == tier) null else tier },
-                        testTag = "poster_picker_filter_$tier",
+                        onClick = { activeTierFilter = null },
+                        drawOwnGlass = false,
+                        onPositioned = { left, width -> registerItem("__ALL__", left, width) },
+                        testTag = "poster_picker_filter_all",
                     )
+                    availableTiers.forEach { (tier, count) ->
+                        val displayName = tier.replaceFirstChar { it.uppercase(Locale.ROOT) }
+                        LiquidPosterTierPill(
+                            label = displayName,
+                            count = count,
+                            accentColor = tierColor(tier),
+                            selected = activeTierFilter == tier,
+                            enabled = true,
+                            onClick = { activeTierFilter = if (activeTierFilter == tier) null else tier },
+                            drawOwnGlass = false,
+                            onPositioned = { left, width -> registerItem(tier, left, width) },
+                            testTag = "poster_picker_filter_$tier",
+                        )
+                    }
                 }
             }
 
@@ -853,7 +895,14 @@ private fun PosterSkinPickerDialog(
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
                 modifier = Modifier
                     .weight(1f)
-                    .fillMaxWidth(),
+                    .fillMaxWidth()
+                    .onGloballyPositioned { pickerBackdropOffset = it.positionInRoot() }
+                    .drawWithContent {
+                        pickerBackdropLayer.record {
+                            this@drawWithContent.drawContent()
+                        }
+                        drawLayer(pickerBackdropLayer)
+                    },
             ) {
                 items(
                     items = filteredSkins,
@@ -953,303 +1002,6 @@ private fun PosterSkinPickerDialog(
     }
 }
 
-@Composable
-private fun PosterThemeChip(
-    theme: PosterTheme,
-    selected: Boolean,
-    enabled: Boolean,
-    onClick: () -> Unit,
-    testTag: String,
-) {
-    val bgColor by animateColorAsState(
-        targetValue = if (selected) MaterialTheme.colorScheme.primary.copy(alpha = 0.22f)
-        else Color(0xFF15151C),
-        animationSpec = tween(180),
-        label = "theme_bg",
-    )
-    val borderColor by animateColorAsState(
-        targetValue = if (selected) MaterialTheme.colorScheme.primary.copy(alpha = 0.85f)
-        else Color.White.copy(alpha = 0.12f),
-        animationSpec = tween(180),
-        label = "theme_border",
-    )
-
-    Box(
-        modifier = Modifier
-            .heightIn(min = 48.dp)
-            .clip(CircleShape)
-            .clickable(enabled = enabled, onClick = onClick)
-            .testTag(testTag),
-        contentAlignment = Alignment.Center,
-    ) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(7.dp),
-            modifier = Modifier
-                .height(34.dp)
-                .clip(CircleShape)
-                .background(bgColor)
-                .border(1.1.dp, borderColor, CircleShape)
-                .padding(horizontal = 12.dp),
-        ) {
-            Box(
-                modifier = Modifier
-                    .size(15.dp)
-                    .clip(CircleShape)
-                    .background(Color(theme.swatchBgArgb))
-                    .border(1.25.dp, Color(theme.swatchAccentArgb), CircleShape),
-                contentAlignment = Alignment.Center,
-            ) {
-                Box(
-                    modifier = Modifier
-                        .size(5.5.dp)
-                        .clip(CircleShape)
-                        .background(Color(theme.swatchAccentArgb)),
-                )
-            }
-            Text(
-                text = theme.label,
-                style = MaterialTheme.typography.labelMedium.copy(
-                    fontSize = 12.sp,
-                    fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
-                ),
-                color = if (selected) Color.White else Color.White.copy(alpha = 0.78f),
-                maxLines = 1,
-            )
-        }
-    }
-}
-
-@Composable
-private fun PosterPickerActionButton(
-    customCount: Int?,
-    enabled: Boolean,
-    onClick: () -> Unit,
-    testTag: String,
-) {
-    val active = customCount != null
-    val primary = MaterialTheme.colorScheme.primary
-    val containerBrush = if (active) {
-        Brush.horizontalGradient(
-            colors = listOf(primary.copy(alpha = 0.34f), primary.copy(alpha = 0.18f)),
-        )
-    } else {
-        Brush.horizontalGradient(
-            colors = listOf(Color(0xFF1F212C), Color(0xFF181922)),
-        )
-    }
-
-    Box(
-        modifier = Modifier
-            .heightIn(min = 48.dp)
-            .clip(CircleShape)
-            .clickable(enabled = enabled, onClick = onClick)
-            .testTag(testTag),
-        contentAlignment = Alignment.Center,
-    ) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(7.dp),
-            modifier = Modifier
-                .height(36.dp)
-                .clip(CircleShape)
-                .background(containerBrush)
-                .border(
-                    width = 1.25.dp,
-                    color = if (active) primary.copy(alpha = 0.90f) else Color.White.copy(alpha = 0.20f),
-                    shape = CircleShape,
-                )
-                .padding(horizontal = 13.dp),
-        ) {
-            Icon(
-                imageVector = Icons.Rounded.GridView,
-                contentDescription = null,
-                tint = if (active) Color.White else primary,
-                modifier = Modifier.size(15.dp),
-            )
-            Text(
-                text = "Pilih Kartu",
-                style = MaterialTheme.typography.labelMedium.copy(
-                    fontSize = 12.sp,
-                    fontWeight = FontWeight.SemiBold,
-                ),
-                color = Color.White,
-                maxLines = 1,
-            )
-            if (customCount != null) {
-                Box(
-                    modifier = Modifier
-                        .clip(CircleShape)
-                        .background(primary)
-                        .padding(horizontal = 6.dp, vertical = 1.dp),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Text(
-                        text = "$customCount",
-                        style = MaterialTheme.typography.labelSmall.copy(
-                            fontSize = 10.sp,
-                            fontWeight = FontWeight.Bold,
-                        ),
-                        color = MaterialTheme.colorScheme.onPrimary,
-                    )
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun PosterTierPill(
-    label: String,
-    count: Int,
-    accentColor: Color,
-    selected: Boolean,
-    enabled: Boolean,
-    onClick: () -> Unit,
-    testTag: String,
-) {
-    val borderColor by animateColorAsState(
-        targetValue = if (selected) accentColor.copy(alpha = 0.90f) else Color.White.copy(alpha = 0.12f),
-        animationSpec = tween(180),
-        label = "tier_pill_border",
-    )
-    val bgBrush = if (selected) {
-        Brush.horizontalGradient(
-            colors = listOf(
-                accentColor.copy(alpha = 0.28f),
-                accentColor.copy(alpha = 0.14f),
-            ),
-        )
-    } else {
-        Brush.horizontalGradient(
-            colors = listOf(Color(0xFF14141B), Color(0xFF14141B)),
-        )
-    }
-
-    Box(
-        modifier = Modifier
-            .heightIn(min = 48.dp)
-            .clip(CircleShape)
-            .clickable(enabled = enabled, onClick = onClick)
-            .testTag(testTag),
-        contentAlignment = Alignment.Center,
-    ) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(7.dp),
-            modifier = Modifier
-                .height(36.dp)
-                .clip(CircleShape)
-                .background(bgBrush)
-                .border(
-                    width = if (selected) 1.35.dp else 1.dp,
-                    color = borderColor,
-                    shape = CircleShape,
-                )
-                .padding(start = 10.dp, end = 9.dp),
-        ) {
-            Box(
-                modifier = Modifier
-                    .size(if (selected) 15.dp else 8.dp)
-                    .clip(CircleShape)
-                    .background(if (selected) accentColor else accentColor.copy(alpha = 0.82f)),
-                contentAlignment = Alignment.Center,
-            ) {
-                if (selected) {
-                    Icon(
-                        imageVector = Icons.Rounded.Check,
-                        contentDescription = null,
-                        tint = Color.White,
-                        modifier = Modifier.size(10.dp),
-                    )
-                }
-            }
-
-            Text(
-                text = label,
-                style = MaterialTheme.typography.labelMedium.copy(
-                    fontSize = 12.sp,
-                    fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
-                ),
-                color = if (selected) Color.White else Color.White.copy(alpha = 0.80f),
-                maxLines = 1,
-            )
-
-            Box(
-                modifier = Modifier
-                    .clip(CircleShape)
-                    .background(
-                        if (selected) accentColor.copy(alpha = 0.30f)
-                        else Color.White.copy(alpha = 0.08f),
-                    )
-                    .padding(horizontal = 6.dp, vertical = 1.dp),
-                contentAlignment = Alignment.Center,
-            ) {
-                Text(
-                    text = "$count",
-                    style = MaterialTheme.typography.labelSmall.copy(
-                        fontSize = 10.sp,
-                        fontWeight = FontWeight.SemiBold,
-                    ),
-                    color = if (selected) Color.White else Color.White.copy(alpha = 0.65f),
-                    maxLines = 1,
-                )
-            }
-        }
-    }
-}
-
-@Composable
-private fun PosterOptionChip(
-    label: String,
-    selected: Boolean,
-    enabled: Boolean,
-    onClick: () -> Unit,
-    testTag: String,
-) {
-    val bgColor by animateColorAsState(
-        targetValue = if (selected) MaterialTheme.colorScheme.primary.copy(alpha = 0.22f)
-        else Color(0xFF15151C),
-        animationSpec = tween(180),
-        label = "opt_bg",
-    )
-    val borderColor by animateColorAsState(
-        targetValue = if (selected) MaterialTheme.colorScheme.primary.copy(alpha = 0.78f)
-        else Color.White.copy(alpha = 0.11f),
-        animationSpec = tween(180),
-        label = "opt_border",
-    )
-
-    Box(
-        modifier = Modifier
-            .heightIn(min = 48.dp)
-            .clip(CircleShape)
-            .clickable(enabled = enabled, onClick = onClick)
-            .testTag(testTag),
-        contentAlignment = Alignment.Center,
-    ) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier
-                .height(32.dp)
-                .clip(CircleShape)
-                .background(bgColor)
-                .border(1.dp, borderColor, CircleShape)
-                .padding(horizontal = 12.dp),
-        ) {
-            Text(
-                text = label,
-                style = MaterialTheme.typography.labelMedium.copy(
-                    fontSize = 11.5.sp,
-                    fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
-                ),
-                color = if (selected) Color.White else Color.White.copy(alpha = 0.74f),
-                maxLines = 1,
-            )
-        }
-    }
-}
-
 private val SeriesAccents = listOf(
     Color(0xFF7C9CFF),
     Color(0xFF4FD1C5),
@@ -1268,3 +1020,4 @@ private fun seriesAccent(name: String): Color {
     val idx = ((hash % SeriesAccents.size) + SeriesAccents.size) % SeriesAccents.size
     return SeriesAccents[idx]
 }
+
