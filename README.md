@@ -7,7 +7,7 @@
   <p align="center">
     <strong>Profil &amp; Koleksi MLBB, rapi dalam satu aplikasi.</strong>
     <br />
-    <em>Inspeksi profil, cari akun lewat nickname atau User ID, dan lihat seluruh koleksi skin-nya — dibungkus tampilan ala Google Pixel dengan Material 3 Expressive.</em>
+    <em>Inspeksi profil, cari akun lewat nickname atau User ID, dan lihat seluruh koleksi skin-nya — cepat, offline-first, dan enak dilihat.</em>
   </p>
 
   <p align="center">
@@ -24,7 +24,6 @@
     <img src="https://img.shields.io/badge/Material%203-Expressive-6366f1?style=for-the-badge&labelColor=1e1e2e&logo=materialdesign&logoColor=white" alt="Material 3" />
     <img src="https://img.shields.io/github/stars/kiuur/MLSkin?style=for-the-badge&color=6366f1&labelColor=1e1e2e&logo=github" alt="Stars" />
     <img src="https://img.shields.io/github/last-commit/kiuur/MLSkin?style=for-the-badge&color=6366f1&labelColor=1e1e2e&logo=github" alt="Last commit" />
-    <img src="https://img.shields.io/badge/Style-Google%20Pixel-6366f1?style=for-the-badge&labelColor=1e1e2e&logo=googlepixel&logoColor=white" alt="Pixel Style" />
     <a href="https://github.com/kiuur/MLSkin/actions/workflows/build-apk.yml"><img src="https://img.shields.io/github/actions/workflow/status/kiuur/MLSkin/build-apk.yml?style=for-the-badge&color=6366f1&labelColor=1e1e2e&logo=githubactions&logoColor=white" alt="Build" /></a>
   </div>
 
@@ -58,8 +57,6 @@
 > Tidak ada bantuan, maintenance, atau troubleshooting untuk versi fork dari proyek ini. Kalau tetap dipakai, risiko ditanggung sendiri.
 
 **kk6ay** bukan sekadar wrapper situs cek skin. Semua sesi, parsing, dan penyusunan koleksi terjadi di aplikasi lewat API milik proyek — dibangun dengan Kotlin dan Jetpack Compose supaya hasilnya ringan, konsisten, dan enak dipakai sehari-hari.
-
-Sejak v1.6, seluruh antarmuka mengikuti bahasa visual **Google Pixel**: permukaan tonal, kontrol pill/segmented, tile Quick Settings, dan shape squircle — tetap di atas fondasi **Material 3 Expressive**.
 
 ---
 
@@ -146,9 +143,7 @@ Sejak v1.6, seluruh antarmuka mengikuti bahasa visual **Google Pixel**: permukaa
       <div align="left">
         <h3>Tampilan &amp; Preferensi</h3>
         <ul>
-          <li>Gaya Google Pixel: squircle FAB, dock navigasi pill, QS toggle tiles 2×2</li>
           <li>Material 3 Expressive dengan MotionScheme</li>
-          <li>Connected button group (segmented pill) dan scalloped shape</li>
           <li>Palet warna bisa diganti</li>
           <li>Bio di hasil cari bisa dinyalakan/dimatikan</li>
           <li>Efek zoom kartu skin</li>
@@ -168,16 +163,6 @@ Sejak v1.6, seluruh antarmuka mengikuti bahasa visual **Google Pixel**: permukaa
 <div align="center" id="download-now">
 
 <h2>Build Terbaru</h2>
-
-<p>
-  <img src="https://img.shields.io/github/v/release/kiuur/MLSkin?style=for-the-badge&color=6366f1&labelColor=1e1e2e&logo=github" alt="Latest release" />
-  <img src="https://img.shields.io/badge/Style-Google%20Pixel-6366f1?style=for-the-badge&labelColor=1e1e2e&logo=googlepixel&logoColor=white" alt="Pixel Style" />
-</p>
-
-<p>
-  <b>v1.6</b> · Pixel Style · <code>kk6ay-v1.6-md3-qs-debug.apk</code> (37 MB)<br />
-  <code>com.kyuurzy.dev</code> · versionCode <code>6</code> · minSdk <code>24</code> · targetSdk <code>37</code>
-</p>
 
 <table>
   <thead>
@@ -203,39 +188,6 @@ Sejak v1.6, seluruh antarmuka mengikuti bahasa visual **Google Pixel**: permukaa
 </table>
 
 </div>
-
-### 🗒️ Catatan Rilis v1.6 — Pixel Style
-
-<div align="center">
-
-<img src="https://img.shields.io/badge/v1.6-Pixel%20Style-6366f1?style=for-the-badge&labelColor=1e1e2e" alt="v1.6" />
-<img src="https://img.shields.io/badge/SHA--256-2dd37d9-6366f1?style=for-the-badge&labelColor=1e1e2e" alt="SHA-256" />
-
-</div>
-
-**Tampilan baru — Google Pixel / Material 3 Expressive**
-
-- **Permukaan tonal & squircle**: dock navigasi pill dengan indikator spring, FAB squircle terpisah, dan tile Quick Settings 2×2 di Settings.
-- **Connected button group** dengan transisi pill aktif: `Cari Pemain | Cek ID`, `Semua | Favorit`, `Sistem | Gelap | Terang`, toggle `Kartu | List`.
-- **Scalloped / cookie shape** pada indikator loading, piala rank, dan swatch palet warna.
-- **Wavy progress indicator** animasi untuk progres pemindaian dan distribusi skin.
-- **Dynamic Color** (Android 12+) plus empat palet manual: `Blue`, `Red`, `Yellow`, `Purple`.
-- **Tipografi MD3**: seluruh 15 role diselaraskan, `JetBrains Mono` khusus untuk ID, kode, dan latensi.
-- **SearchScreen** dirombak dengan animasi loading Lottie (`lottie-compose 6.7.1`).
-- Dialog konfirmasi `AlertDialog` MD3, list `ListItem` + `HorizontalDivider`, warning deprecated dibersihkan.
-
-**Berkas rilis**
-
-| Item | Nilai |
-|---|---|
-| APK | `kk6ay-v1.6-md3-qs-debug.apk` (37 MB) |
-| Package | `com.kyuurzy.dev` |
-| versionCode / versionName | `6` / `1.6` |
-| Target commit | `04364e3` |
-| SHA-256 | `2dd37d90e5c8c76be463989575f51f9138258d5f1c24c69ee0395ce1d47531db` |
-| Build & test | `assembleDebug` + `testDebugUnitTest` lulus (2/2) |
-
-> **Catatan instalasi:** APK bertipe **debug build** dengan tanda tangan debug lokal. Kalau sebelumnya sudah ada versi dengan signature berbeda, uninstall dulu.
 
 > [!WARNING]
 > **Sumber resmi cuma dua:** GitHub Actions artifact dan GitHub Releases dari repo ini. File APK yang di-share ulang di grup atau situs lain bukan build resmi dan tidak didukung.
