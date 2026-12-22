@@ -1,135 +1,280 @@
-# kk6ay
+<div align="center">
 
-**Profil & Koleksi MLBB** — aplikasi Android buat ngecek profil pemain, nyari akun lewat nickname / User ID, dan ngintip seluruh koleksi skin-nya. Dibikin pakai Kotlin + Jetpack Compose dengan tampilan Material 3 Expressive.
+  <img src="https://raw.githubusercontent.com/kiuur/MLSkin/main/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png" width="160" height="160" alt="kk6ay Logo" style="border-radius: 22%">
 
-<p align="center">
-  <img src="https://cdn.nekohime.site/file/5gqvx1ay.jpg" width="250" alt="Profil pemain" />
-  <img src="https://cdn.nekohime.site/file/20mh5qle.jpg" width="250" alt="Halaman utama" />
-  <img src="https://cdn.nekohime.site/file/5z0pocn2.jpg" width="250" alt="Pencarian pemain" />
-</p>
+  <h1>kk6ay</h1>
 
-<p align="center">
-  <i>Profil pemain &middot; Beranda &middot; Pencarian</i>
-</p>
+  <p align="center">
+    <strong>Profil &amp; Koleksi MLBB, rapi dalam satu aplikasi.</strong>
+    <br />
+    <em>Inspeksi profil, cari akun lewat nickname atau User ID, dan lihat seluruh koleksi skin-nya — cepat, offline-first, dan enak dilihat.</em>
+  </p>
+
+  <p align="center">
+    <a href="#features"><b>Features</b></a> •
+    <a href="#screenshots"><b>Screenshots</b></a> •
+    <a href="#download-now"><b>Download</b></a> •
+    <a href="#build"><b>Build</b></a> •
+    <a href="https://github.com/kiuur/MLSkin/issues/new"><b>Support</b></a>
+  </p>
+
+  <div align="center">
+    <img src="https://img.shields.io/badge/Android-24%2B-6366f1?style=for-the-badge&labelColor=1e1e2e&logo=android&logoColor=white" alt="Android" />
+    <img src="https://img.shields.io/badge/Kotlin-Compose-6366f1?style=for-the-badge&labelColor=1e1e2e&logo=kotlin&logoColor=white" alt="Kotlin" />
+    <img src="https://img.shields.io/badge/Material%203-Expressive-6366f1?style=for-the-badge&labelColor=1e1e2e&logo=materialdesign&logoColor=white" alt="Material 3" />
+    <img src="https://img.shields.io/github/stars/kiuur/MLSkin?style=for-the-badge&color=6366f1&labelColor=1e1e2e&logo=github" alt="Stars" />
+    <img src="https://img.shields.io/github/last-commit/kiuur/MLSkin?style=for-the-badge&color=6366f1&labelColor=1e1e2e&logo=github" alt="Last commit" />
+    <a href="https://github.com/kiuur/MLSkin/actions/workflows/build-apk.yml"><img src="https://img.shields.io/github/actions/workflow/status/kiuur/MLSkin/build-apk.yml?style=for-the-badge&color=6366f1&labelColor=1e1e2e&logo=githubactions&logoColor=white" alt="Build" /></a>
+  </div>
+
+<br />
+
+<div align="center">
+
+  <a href="https://kotlinlang.org" target="_blank">
+    <img src="https://cdn.jsdelivr.net/gh/JMcrafter26/badges@main/src/assets/built-with/kotlin/cozy.svg" alt="kk6ay | Kotlin" />
+  </a>
+  <a href="https://developer.android.com/jetpack/compose" target="_blank">
+    <img src="https://img.shields.io/badge/Built%20with-Jetpack%20Compose-4285F4?style=for-the-badge&labelColor=1e1e2e&logo=jetpackcompose&logoColor=white" alt="kk6ay | Jetpack Compose" />
+  </a>
+</div>
+
+</div>
+
+<hr />
+
+> [!CAUTION]
+> **BUKAN APLIKASI RESMI MOONTON**
+>
+> `kk6ay` adalah proyek pribadi dan **tidak berafiliasi dengan Moonton**. Aplikasi ini tidak memodifikasi akun, tidak mengirim data ke pihak ketiga di luar API milik proyek, dan hanya menampilkan data profil yang memang bisa dilihat publik lewat in-game.
+>
+> Semua nama hero, skin, dan aset visual **Mobile Legends: Bang Bang** adalah milik Moonton.
 
 ---
 
-## Fitur
+> [!WARNING]
+> **Fork tidak didukung.**
+> Tidak ada bantuan, maintenance, atau troubleshooting untuk versi fork dari proyek ini. Kalau tetap dipakai, risiko ditanggung sendiri.
 
-### Profil pemain
+**kk6ay** bukan sekadar wrapper situs cek skin. Semua sesi, parsing, dan penyusunan koleksi terjadi di aplikasi lewat API milik proyek — dibangun dengan Kotlin dan Jetpack Compose supaya hasilnya ringan, konsisten, dan enak dipakai sehari-hari.
 
-- Rank saat ini & rank tertinggi lengkap dengan jumlah bintang
-- Total skin, total match, likes profil, pengikut, mengikuti, battle likes
-- Identitas: gelar, squad, lane favorit, gender
-- Rincian skin per kategori: Grand, Exquisite, Deluxe, Exceptional, **Painted**, Resplendent
-- Level & poin koleksi
+---
 
-### Pencarian
+## 📸 Showcase
 
-- Cari pakai nickname atau langsung User ID + Zone ID
-- Hasil pencarian nampilin rank, jumlah skin, level, squad, status aktif, dan bio
-- Waktu respons ditampilkan (`1.9s`) biar tau cache vs live
-- Riwayat pencarian tersimpan otomatis, bisa dipanggil ulang
+<div align="center" id="screenshots">
 
-### Koleksi skin
+<img src="https://cdn.nekohime.site/file/20mh5qle.jpg" alt="Beranda" width="30%" />
+<img src="https://cdn.nekohime.site/file/5z0pocn2.jpg" alt="Pencarian" width="30%" />
+<img src="https://cdn.nekohime.site/file/5gqvx1ay.jpg" alt="Profil Pemain" width="30%" />
 
-- Grid skin lengkap dengan potret resmi tiap skin
-- Filter & grouping per tier / seri (StarLight, Annual Starlight, Collector, MSC, NeZha, season, dll.)
-- Pencarian di dalam koleksi (nama hero, nama skin, atau seri)
-- Painted variant punya entri sendiri — bukan digabung diam-diam
+</div>
 
-### Poster generator
+---
 
-- Bikin poster koleksi skin langsung dari HP, gaya Pixel Expressive
-- Pilih kartu yang mau ditampilin, hasilnya bisa dibagikan
+## ✨ Features
 
-### Lainnya
+<div align="center" id="features">
 
-- **Galeri Poster** di beranda
-- **Favorit** dan **Riwayat** (Room, offline)
-- Tema & palet warna bisa diganti
-- Preferensi: tampilkan bio di hasil cari, tampilkan latensi, simpan otomatis riwayat, efek zoom kartu
-- Bersihkan cache gambar, hapus riwayat, reset pengaturan
-- Background sync service untuk refresh data
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <div align="left">
+        <h3>Profil &amp; Inspeksi</h3>
+        <ul>
+          <li>Rank saat ini dan rank tertinggi lengkap dengan bintang</li>
+          <li>Total skin, total match, likes, pengikut, following</li>
+          <li>Battle likes dan likes profil</li>
+          <li>Gelar, squad, lane favorit, dan gender</li>
+          <li>Level serta poin koleksi</li>
+        </ul>
+      </div>
+    </td>
+    <td width="50%" valign="top">
+      <div align="left">
+        <h3>Pencarian</h3>
+        <ul>
+          <li>Cari lewat nickname atau User ID + Zone ID</li>
+          <li>Hasil lengkap: rank, skin, level, squad, status aktif, bio</li>
+          <li>Latensi respons ditampilkan (cache vs live)</li>
+          <li>Pencarian terakhir bisa dipanggil ulang sekali tap</li>
+        </ul>
+      </div>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <div align="left">
+        <h3>Koleksi Skin</h3>
+        <ul>
+          <li>Grid skin dengan potret resmi tiap skin</li>
+          <li>Grouping per tier dan seri (StarLight, Annual Starlight, Collector, MSC, season, dan lainnya)</li>
+          <li>Pencarian di dalam koleksi: hero, nama skin, atau seri</li>
+          <li>Painted variant punya entri sendiri</li>
+          <li>Rincian per kategori: Grand, Exquisite, Deluxe, Exceptional, Painted, Resplendent</li>
+        </ul>
+      </div>
+    </td>
+    <td width="50%" valign="top">
+      <div align="left">
+        <h3>Poster &amp; Galeri</h3>
+        <ul>
+          <li>Generate poster koleksi skin langsung dari hp</li>
+          <li>Gaya Pixel Expressive, kartu bisa dipilih</li>
+          <li>Hasil poster siap dibagikan</li>
+          <li>Galeri poster di beranda</li>
+        </ul>
+      </div>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <div align="left">
+        <h3>Penyimpanan &amp; Riwayat</h3>
+        <ul>
+          <li>Riwayat pencarian tersimpan otomatis (Room, offline)</li>
+          <li>Favorit tersimpan lokal</li>
+          <li>Bersihkan cache gambar kapan saja</li>
+          <li>Hapus seluruh riwayat dan reset pengaturan</li>
+        </ul>
+      </div>
+    </td>
+    <td width="50%" valign="top">
+      <div align="left">
+        <h3>Tampilan &amp; Preferensi</h3>
+        <ul>
+          <li>Material 3 Expressive dengan MotionScheme</li>
+          <li>Palet warna bisa diganti</li>
+          <li>Bio di hasil cari bisa dinyalakan/dimatikan</li>
+          <li>Efek zoom kartu skin</li>
+          <li>Mode simpan otomatis riwayat</li>
+        </ul>
+      </div>
+    </td>
+  </tr>
+</table>
 
-## Tech stack
+</div>
 
-| Bagian | Dipakai |
-|---|---|
-| Bahasa | Kotlin |
-| UI | Jetpack Compose, Material 3 Expressive |
-| Arsitektur | MVVM (`ViewModel` + `StateFlow`), repository pattern |
-| Networking | Retrofit + OkHttp + Moshi |
-| Lokal | Room (`StalkHistory`), DataStore Preferences |
-| Gambar | Coil |
-| Animasi | Lottie |
-| Build | Gradle KTS, KSP, AGP, Secrets Gradle Plugin |
-| CI | GitHub Actions (`assembleDebug` → artifact APK) |
+---
 
-- `minSdk 24` &middot; `targetSdk 37` &middot; `applicationId com.kyuurzy.dev`
-- Versi saat ini: **1.6** (`versionCode 6`)
+## 📥 Download Now
 
-## Struktur proyek
+<div align="center" id="download-now">
 
-```
-app/src/main/java/com/example/
-├── data/
-│   ├── local/        Room: AppDatabase, StalkHistoryDao, ThemePreferences
-│   ├── remote/       StalkApiService (Retrofit), model request/response
-│   └── repository/   jembatan API ↔ UI
-├── network/          NetworkMonitor
-├── security/         hardening aplikasi
-├── service/          BackgroundSyncService
-└── ui/
-    ├── components/   komponen bersama
-    ├── poster/       PosterGenerator, PosterPixelExpressive
-    ├── screens/      Stalk, Search, Skins, History, Stats, Settings
-    └── theme/        warna, tipografi, MotionScheme
-```
+<h2>Build Terbaru</h2>
 
-## Build
+<table>
+  <thead>
+    <tr>
+      <th align="center">GitHub Actions</th>
+      <th align="center">GitHub Releases</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td align="center">
+        <a href="https://github.com/kiuur/MLSkin/actions/workflows/build-apk.yml">
+          <img src="https://img.shields.io/badge/Build%20APK-GitHub%20Actions-6366f1?style=for-the-badge&labelColor=1e1e2e&logo=githubactions&logoColor=white" height="45" alt="Build APK">
+        </a>
+      </td>
+      <td align="center">
+        <a href="https://github.com/kiuur/MLSkin/releases/latest">
+          <img src="https://img.shields.io/badge/Download-Latest%20Release-6366f1?style=for-the-badge&labelColor=1e1e2e&logo=github&logoColor=white" height="45" alt="Download">
+        </a>
+      </td>
+    </tr>
+  </tbody>
+</table>
 
-Butuh JDK 21 dan Android SDK (platform 37 / build-tools 37).
+</div>
+
+> [!WARNING]
+> **Sumber resmi cuma dua:** GitHub Actions artifact dan GitHub Releases dari repo ini. File APK yang di-share ulang di grup atau situs lain bukan build resmi dan tidak didukung.
+
+## ❓ Need Help or Have Questions?
+
+Ada bug, crash, atau permintaan fitur? Buka issue di repo ini.
+
+[![Issues](https://img.shields.io/badge/GitHub-Issues-6366f1?style=for-the-badge&logo=github&logoColor=white)](https://github.com/kiuur/MLSkin/issues/new)
+
+---
+
+## 🛠️ Build
+
+Butuh **JDK 21** dan **Android SDK 37** (platform + build-tools).
 
 ```bash
+git clone https://github.com/kiuur/MLSkin.git
+cd MLSkin
+
 # debug
 ./gradlew :app:assembleDebug
-
-# release (butuh keystore sendiri)
-KEYSTORE_PATH=/path/my-upload-key.jks \
-STORE_PASSWORD=... KEY_PASSWORD=... \
-./gradlew :app:assembleRelease
 ```
 
 APK debug ada di `app/build/outputs/apk/debug/`.
 
-Di CI, workflow [`.github/workflows/build-apk.yml`](.github/workflows/build-apk.yml) jalan tiap push ke `main`, bikin debug keystore sendiri, lalu upload `kk6ay-debug-apk` sebagai artifact.
+Workflow [`build-apk.yml`](.github/workflows/build-apk.yml) otomatis jalan tiap push ke `main`: generate debug keystore, build `assembleDebug`, lalu upload artifact `kk6ay-debug-apk`.
 
-## API
+### ✨ Project Contributors
+<a href="https://github.com/kiuur/MLSkin/graphs/contributors">
+  <img src="https://contrib.rocks/image?repo=kiuur/MLSkin&columns=6" />
+</a>
 
-Aplikasi ini bukan client game — semua sesi, enkripsi, dan parsing ada di API terpisah:
-
-| Method | Endpoint | Keterangan |
-|---|---|---|
-| `GET` | `/api/stalk?uid=&zone=` | profil + koleksi skin |
-| `GET` | `/api/search?q=&zone=` | cari pemain via nickname / UID |
-| `GET` | `/health` | status & versi API |
-
-Base URL ada di `app/src/main/java/com/example/data/remote/StalkApiService.kt`.
-
-## Credits
-
-| Nama | Peran |
-|---|---|
-| [kyuurzy](https://github.com/kiuur) | Developer |
-| **S** | my bini |
-| [sanzy](https://github.com/sanzydev) | Contributor |
-| [Daff404](https://github.com/Daff404) | Contributor |
-| [CaliphCloud](https://caliphcloud.web.id/) | Cloud |
-| [weirdsync](https://github.com/weirdsync) | Pemburu Burassa |
+### 🧑‍💻 Credits
+<table>
+  <thead>
+    <tr>
+      <th align="left">Nama</th>
+      <th align="left">Peran</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td><a href="https://github.com/kiuur">kyuurzy</a></td><td>Developer</td></tr>
+    <tr><td><b>S</b></td><td>my bini</td></tr>
+    <tr><td><a href="https://github.com/sanzydev">sanzy</a></td><td>Contributor</td></tr>
+    <tr><td><a href="https://github.com/Daff404">Daff404</a></td><td>Contributor</td></tr>
+    <tr><td><a href="https://caliphcloud.web.id/">CaliphCloud</a></td><td>Cloud</td></tr>
+    <tr><td><a href="https://github.com/weirdsync">weirdsync</a></td><td>Pemburu Burassa</td></tr>
+  </tbody>
+</table>
 
 ---
 
-## Disclaimer
+### Open-Source Acknowledgments
 
-Proyek ini tidak berafiliasi dengan Moonton. Semua nama hero, skin, dan aset visual Mobile Legends: Bang Bang adalah milik Moonton. Aplikasi cuma menampilkan data publik yang bisa dilihat siapa pun lewat profil in-game.
+`kk6ay` berdiri di atas kerja proyek open-source ini:
+
+- **ArchiveTune** oleh [Rukamori](https://github.com/rukamori/ArchiveTune) untuk bahasa desain dan inspirasi layout README ini.
+- [Jetpack Compose](https://developer.android.com/jetpack/compose) &amp; [Material 3 Expressive](https://m3.material.io/) untuk seluruh UI.
+- [Coil](https://github.com/coil-kt/coil) untuk pemuatan gambar skin.
+- [Retrofit](https://github.com/square/retrofit) + [OkHttp](https://github.com/square/okhttp) + [Moshi](https://github.com/square/moshi) untuk networking dan parsing data.
+- [Room](https://developer.android.com/jetpack/androidx/releases/room) dan [DataStore](https://developer.android.com/topic/libraries/architecture/datastore) untuk penyimpanan lokal.
+- [Lottie](https://github.com/airbnb/lottie-android) untuk animasi.
+- Kontributor, tester, dan siapa pun yang melaporkan skin yang gambarnya salah.
+
+---
+
+## ⚖️ Legal Disclaimer
+
+`kk6ay` adalah aplikasi pihak ketiga yang independen.
+
+- Tidak berafiliasi dengan Moonton, publisher, atau pengembang Mobile Legends: Bang Bang.
+- Tidak melakukan bypass proteksi teknis apa pun.
+- Data yang ditampilkan hanya data profil publik dari akun yang dicek.
+- Dukung developer aslinya: beli item dari kanal resmi kalau memang menginginkannya.
+
+## ⚖️ Copyright &amp; Trademark Notice
+
+Source code `kk6ay` dibuat oleh kyuurzy dan kontributor proyek ini.
+
+Nama **kk6ay**, logo, ikon aplikasi, dan branding resmi proyek **tidak** ikut dalam lisensi kode. Fork boleh jalan, tapi **tidak boleh** mengaku sebagai rilis resmi `kk6ay` atau menyiratkan endorsement dari maintainer.
+
+Semua merek, nama hero, skin, dan aset visual Mobile Legends: Bang Bang adalah milik Moonton. Penggunaan di aplikasi ini murni untuk identifikasi dan informasi.
+
+---
+
+<div align="center">
+  <img src="https://raw.githubusercontent.com/kiuur/MLSkin/main/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png" alt="kk6ay Banner" style="width: 100%; max-width: 160px;">
+  <p><b>Kalau kk6ay ngebantu lu ngintip koleksi skin, kasih ⭐ di repo ini.</b></p>
+</div>
