@@ -1,6 +1,7 @@
 package com.example.ui.components
 
 import android.content.Intent
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -24,6 +25,8 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.ContentCopy
 import androidx.compose.material.icons.rounded.Favorite
 import androidx.compose.material.icons.rounded.FavoriteBorder
+import androidx.compose.material.icons.rounded.Groups
+import androidx.compose.material.icons.rounded.Public
 import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material.icons.rounded.Verified
 import androidx.compose.material3.Icon
@@ -35,9 +38,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shadow
+import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
@@ -55,8 +61,8 @@ import com.example.data.remote.PlayerProfile
 import com.example.data.remote.StalkResponse
 
 /**
- * True 16:9 horizontal monochrome Player Identity Card preserving the original
- * tones and contrast of the custom graffiti background (no dark wash scrim or palette tint).
+ * Show-stopping 16:9 horizontal Street-Chrome Player ID Pass preserving the untouched
+ * original colors and contrast of the custom graffiti background (zero blue/palette tint).
  */
 @Composable
 fun PlayerIdentityHeroCard(
@@ -72,36 +78,48 @@ fun PlayerIdentityHeroCard(
 ) {
     val context = LocalContext.current
     val clipboard = LocalClipboardManager.current
-    val cardShape = RoundedCornerShape(22.dp)
+    val cardShape = RoundedCornerShape(26.dp)
     val flag = regionFlagEmoji(profile.regionCode)
     val seasonText = profile.seasonRanked?.takeIf { it.isNotBlank() }
         ?: profile.season?.takeIf { it.isNotBlank() }
-    val textShadow = Shadow(
-        color = Color.Black.copy(alpha = 0.85f),
-        offset = Offset(0f, 1.5f),
-        blurRadius = 6f,
-    )
-
     val hasBio = showPlayerBio && !profile.bio.isNullOrBlank()
+    val heroTextShadow = Shadow(
+        color = Color.Black.copy(alpha = 0.92f),
+        offset = Offset(0f, 2f),
+        blurRadius = 8f,
+    )
 
     Box(
         modifier = modifier
             .fillMaxWidth()
             .padding(horizontal = 20.dp),
     ) {
-        // True 16:9 horizontal card with untouched original graffiti colors
+        // Strict 16:9 horizontal collector pass with untouched graffiti artwork
         Box(
             modifier = Modifier
                 .fillMaxWidth()
                 .aspectRatio(16f / 9f)
+                .shadow(
+                    elevation = 16.dp,
+                    shape = cardShape,
+                    ambientColor = Color.Black.copy(alpha = 0.45f),
+                    spotColor = Color.Black.copy(alpha = 0.55f),
+                )
                 .clip(cardShape)
                 .border(
-                    width = 1.dp,
-                    color = Color.White.copy(alpha = 0.24f),
+                    width = 1.4.dp,
+                    brush = Brush.linearGradient(
+                        colors = listOf(
+                            Color.White.copy(alpha = 0.65f),
+                            Color.White.copy(alpha = 0.16f),
+                            Color.White.copy(alpha = 0.42f),
+                        ),
+                    ),
                     shape = cardShape,
                 )
                 .testTag("player_identity_card"),
         ) {
+            // Raw untouched graffiti background
             Image(
                 painter = painterResource(id = R.drawable.img_player_card_bg),
                 contentDescription = null,
@@ -109,20 +127,68 @@ fun PlayerIdentityHeroCard(
                 modifier = Modifier.fillMaxSize(),
             )
 
+            // Ultra-subtle diagonal chrome sheen & edge vignette (keeps center graffiti crisp & raw)
+            Canvas(modifier = Modifier.fillMaxSize()) {
+                drawRect(
+                    brush = Brush.linearGradient(
+                        colors = listOf(
+                            Color.White.copy(alpha = 0.10f),
+                            Color.Transparent,
+                            Color.Transparent,
+                            Color.Black.copy(alpha = 0.36f),
+                        ),
+                        start = Offset.Zero,
+                        end = Offset(size.width, size.height),
+                    ),
+                )
+                // Soft localized bottom edge depth solely behind the chrome dock
+                drawRect(
+                    brush = Brush.verticalGradient(
+                        colorStops = arrayOf(
+                            0.0f to Color.Black.copy(alpha = 0.18f),
+                            0.35f to Color.Transparent,
+                            0.65f to Color.Transparent,
+                            1.0f to Color.Black.copy(alpha = 0.46f),
+                        ),
+                    ),
+                )
+                // Collector card silver corner brackets
+                val inset = 9.dp.toPx()
+                val arm = 12.dp.toPx()
+                val stroke = 1.3.dp.toPx()
+                val bracketColor = Color.White.copy(alpha = 0.48f)
+
+                // Top-left
+                drawLine(bracketColor, Offset(inset, inset), Offset(inset + arm, inset), strokeWidth = stroke, cap = StrokeCap.Round)
+                drawLine(bracketColor, Offset(inset, inset), Offset(inset, inset + arm), strokeWidth = stroke, cap = StrokeCap.Round)
+                // Top-right
+                drawLine(bracketColor, Offset(size.width - inset, inset), Offset(size.width - inset - arm, inset), strokeWidth = stroke, cap = StrokeCap.Round)
+                drawLine(bracketColor, Offset(size.width - inset, inset), Offset(size.width - inset, inset + arm), strokeWidth = stroke, cap = StrokeCap.Round)
+                // Bottom-left
+                drawLine(bracketColor, Offset(inset, size.height - inset), Offset(inset + arm, size.height - inset), strokeWidth = stroke, cap = StrokeCap.Round)
+                drawLine(bracketColor, Offset(inset, size.height - inset), Offset(inset, size.height - inset - arm), strokeWidth = stroke, cap = StrokeCap.Round)
+                // Bottom-right
+                drawLine(bracketColor, Offset(size.width - inset, size.height - inset), Offset(size.width - inset - arm, size.height - inset), strokeWidth = stroke, cap = StrokeCap.Round)
+                drawLine(bracketColor, Offset(size.width - inset, size.height - inset), Offset(size.width - inset, size.height - inset - arm), strokeWidth = stroke, cap = StrokeCap.Round)
+            }
+
             Column(
                 modifier = Modifier
                     .fillMaxSize()
-                    .padding(horizontal = 14.dp, vertical = if (hasBio) 9.dp else 11.dp),
+                    .padding(
+                        horizontal = 15.dp,
+                        vertical = if (hasBio) 10.dp else 12.dp,
+                    ),
                 verticalArrangement = Arrangement.SpaceBetween,
             ) {
-                // Top compact telemetry strip
+                // Top VIP Pass strip
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Row(
-                        horizontalArrangement = Arrangement.spacedBy(5.dp),
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
                         verticalAlignment = Alignment.CenterVertically,
                         modifier = Modifier.weight(1f, fill = false),
                     ) {
@@ -133,11 +199,11 @@ fun PlayerIdentityHeroCard(
                                 modifier = Modifier
                                     .clip(CircleShape)
                                     .background(Color.White)
-                                    .padding(horizontal = 7.dp, vertical = 2.dp),
+                                    .padding(horizontal = 8.dp, vertical = 2.5.dp),
                             ) {
                                 Box(
                                     modifier = Modifier
-                                        .size(4.5.dp)
+                                        .size(5.dp)
                                         .clip(CircleShape)
                                         .background(Color.Black),
                                 )
@@ -145,8 +211,8 @@ fun PlayerIdentityHeroCard(
                                     text = "LIVE",
                                     style = MaterialTheme.typography.labelSmall.copy(
                                         fontSize = 8.5.sp,
-                                        fontWeight = FontWeight.Bold,
-                                        letterSpacing = 0.4.sp,
+                                        fontWeight = FontWeight.Black,
+                                        letterSpacing = 0.6.sp,
                                     ),
                                     color = Color.Black,
                                     maxLines = 1,
@@ -158,19 +224,20 @@ fun PlayerIdentityHeroCard(
                             Box(
                                 modifier = Modifier
                                     .clip(CircleShape)
-                                    .background(Color.Black.copy(alpha = 0.56f))
-                                    .border(0.6.dp, Color.White.copy(alpha = 0.28f), CircleShape)
-                                    .padding(horizontal = 8.dp, vertical = 2.dp),
+                                    .background(Color.Black.copy(alpha = 0.64f))
+                                    .border(0.75.dp, Color.White.copy(alpha = 0.30f), CircleShape)
+                                    .padding(horizontal = 8.dp, vertical = 2.5.dp),
                             ) {
                                 Text(
                                     text = when {
-                                        fromLocalCache -> "Snapshot"
-                                        response.cached -> "Cached • ${formatDurationMs(response.ms)}"
-                                        else -> "Live • ${formatDurationMs(response.ms)}"
+                                        fromLocalCache -> "SNAPSHOT"
+                                        response.cached -> "CACHED • ${formatDurationMs(response.ms)}"
+                                        else -> formatDurationMs(response.ms)
                                     },
                                     style = MaterialTheme.typography.labelSmall.copy(
-                                        fontSize = 9.5.sp,
-                                        fontWeight = FontWeight.SemiBold,
+                                        fontSize = 8.5.sp,
+                                        fontWeight = FontWeight.Bold,
+                                        letterSpacing = 0.4.sp,
                                     ),
                                     color = Color.White,
                                     maxLines = 1,
@@ -180,73 +247,107 @@ fun PlayerIdentityHeroCard(
                         }
                     }
 
-                    if (seasonText != null) {
-                        Box(
-                            modifier = Modifier
-                                .clip(CircleShape)
-                                .background(Color.Black.copy(alpha = 0.56f))
-                                .border(0.6.dp, Color.White.copy(alpha = 0.24f), CircleShape)
-                                .padding(horizontal = 8.dp, vertical = 2.dp),
-                        ) {
-                            Text(
-                                text = seasonText,
-                                style = MaterialTheme.typography.labelSmall.copy(
-                                    fontSize = 9.5.sp,
-                                    fontWeight = FontWeight.Medium,
-                                ),
-                                color = Color.White,
-                                maxLines = 1,
-                            )
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(5.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        if (seasonText != null) {
+                            Box(
+                                modifier = Modifier
+                                    .clip(CircleShape)
+                                    .background(Color.Black.copy(alpha = 0.64f))
+                                    .border(0.75.dp, Color.White.copy(alpha = 0.28f), CircleShape)
+                                    .padding(horizontal = 8.dp, vertical = 2.5.dp),
+                            ) {
+                                Text(
+                                    text = seasonText,
+                                    style = MaterialTheme.typography.labelSmall.copy(
+                                        fontSize = 8.5.sp,
+                                        fontWeight = FontWeight.Bold,
+                                        letterSpacing = 0.3.sp,
+                                    ),
+                                    color = Color.White,
+                                    maxLines = 1,
+                                )
+                            }
                         }
+                        Text(
+                            text = "ID PASS",
+                            style = MaterialTheme.typography.labelSmall.copy(
+                                fontSize = 8.sp,
+                                fontWeight = FontWeight.ExtraBold,
+                                letterSpacing = 1.1.sp,
+                                shadow = heroTextShadow,
+                            ),
+                            color = Color.White.copy(alpha = 0.85f),
+                            maxLines = 1,
+                        )
                     }
                 }
 
-                // Center identity row: Avatar + Name/ID/Quick Meta
+                // Dramatic Centerpiece Identity Row: Chrome-Framed Avatar + Bold Name + Chips
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
+                    // Double-framed silver/white avatar pedestal
+                    val outerSize = if (hasBio) 66.dp else 78.dp
+                    val avatarSize = if (hasBio) 58.dp else 68.dp
+                    val avatarRadius = if (hasBio) 17 else 20
                     Box(contentAlignment = Alignment.Center) {
+                        // Subtle offset backplate echoing street-poster depth
                         Box(
                             modifier = Modifier
-                                .size(if (hasBio) 66.dp else 76.dp)
-                                .clip(RoundedCornerShape(20.dp))
+                                .size(outerSize)
+                                .offset(x = 2.5.dp, y = 2.5.dp)
+                                .clip(RoundedCornerShape(avatarRadius + 4))
+                                .background(Color.Black.copy(alpha = 0.65f))
+                                .border(0.8.dp, Color.White.copy(alpha = 0.28f), RoundedCornerShape(avatarRadius + 4)),
+                        )
+                        Box(
+                            modifier = Modifier
+                                .size(outerSize)
+                                .clip(RoundedCornerShape(avatarRadius + 4))
                                 .border(
-                                    width = 1.5.dp,
-                                    color = Color.White.copy(alpha = 0.85f),
-                                    shape = RoundedCornerShape(20.dp),
+                                    width = 1.8.dp,
+                                    brush = Brush.linearGradient(
+                                        colors = listOf(Color.White, Color.White.copy(alpha = 0.45f)),
+                                    ),
+                                    shape = RoundedCornerShape(avatarRadius + 4),
                                 ),
                         )
                         PlayerAvatar(
                             url = profile.avatar,
                             contentDescription = stringResource(R.string.cd_avatar),
-                            modifier = Modifier.size(if (hasBio) 58.dp else 68.dp),
-                            cornerRadiusDp = 16,
+                            modifier = Modifier.size(avatarSize),
+                            cornerRadiusDp = avatarRadius,
                         )
                         Surface(
                             shape = CircleShape,
                             color = Color.White,
+                            shadowElevation = 4.dp,
                             modifier = Modifier
                                 .align(Alignment.BottomCenter)
                                 .offset(y = 6.dp)
-                                .border(1.25.dp, Color.Black, CircleShape),
+                                .border(1.4.dp, Color.Black, CircleShape),
                         ) {
                             Text(
-                                text = "Lv.${profile.level}",
+                                text = "LV.${profile.level}",
                                 style = MaterialTheme.typography.labelSmall.copy(
-                                    fontSize = 9.sp,
-                                    fontWeight = FontWeight.Bold,
+                                    fontSize = 8.5.sp,
+                                    fontWeight = FontWeight.Black,
+                                    letterSpacing = 0.4.sp,
                                 ),
                                 color = Color.Black,
-                                modifier = Modifier.padding(horizontal = 7.dp, vertical = 1.dp),
+                                modifier = Modifier.padding(horizontal = 7.dp, vertical = 1.5.dp),
                             )
                         }
                     }
 
                     Column(
                         modifier = Modifier.weight(1f),
-                        verticalArrangement = Arrangement.spacedBy(3.dp),
+                        verticalArrangement = Arrangement.spacedBy(3.5.dp),
                     ) {
                         Row(
                             verticalAlignment = Alignment.CenterVertically,
@@ -255,10 +356,10 @@ fun PlayerIdentityHeroCard(
                             Text(
                                 text = profile.nickname,
                                 style = MaterialTheme.typography.titleLarge.copy(
-                                    fontSize = 20.sp,
-                                    fontWeight = FontWeight.ExtraBold,
-                                    letterSpacing = (-0.3).sp,
-                                    shadow = textShadow,
+                                    fontSize = if (hasBio) 20.sp else 22.sp,
+                                    fontWeight = FontWeight.Black,
+                                    letterSpacing = (-0.5).sp,
+                                    shadow = heroTextShadow,
                                 ),
                                 color = Color.White,
                                 maxLines = 1,
@@ -266,151 +367,213 @@ fun PlayerIdentityHeroCard(
                                 modifier = Modifier.weight(1f, fill = false),
                             )
                             if (profile.verified) {
-                                Icon(
-                                    imageVector = Icons.Rounded.Verified,
-                                    contentDescription = "Terverifikasi",
-                                    tint = Color.White,
-                                    modifier = Modifier.size(17.dp),
-                                )
+                                Box(
+                                    modifier = Modifier
+                                        .size(19.dp)
+                                        .clip(CircleShape)
+                                        .background(Color.White),
+                                    contentAlignment = Alignment.Center,
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Rounded.Verified,
+                                        contentDescription = "Terverifikasi",
+                                        tint = Color.Black,
+                                        modifier = Modifier.size(14.dp),
+                                    )
+                                }
                             }
                         }
 
-                        val metaLine = listOfNotNull(
-                            profile.region?.takeIf { it.isNotBlank() }?.let { "$flag $it" },
-                            profile.squad?.takeIf { it.isNotBlank() },
-                        ).joinToString(" • ")
-                        if (metaLine.isNotBlank()) {
-                            Text(
-                                text = metaLine,
-                                style = MaterialTheme.typography.labelSmall.copy(
-                                    fontSize = 10.5.sp,
-                                    fontWeight = FontWeight.Medium,
-                                    shadow = textShadow,
-                                ),
-                                color = Color.White.copy(alpha = 0.92f),
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                            )
-                        }
-
-                        // Compact copyable ID chip + Hero/Skin/Match summary
+                        // Frosted monochrome meta chips (region + squad)
                         Row(
+                            horizontalArrangement = Arrangement.spacedBy(5.dp),
                             verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(6.dp),
                         ) {
-                            Box(
-                                modifier = Modifier
-                                    .minimumInteractiveComponentSize()
-                                    .clip(CircleShape)
-                                    .clickable {
-                                        val idText = "${profile.id} (${profile.zone})"
-                                        clipboard.setText(AnnotatedString(idText))
-                                        onShowToast("ID disalin: $idText")
-                                    }
-                                    .testTag("hero_copy_id_button"),
-                                contentAlignment = Alignment.Center,
-                            ) {
+                            profile.region?.takeIf { it.isNotBlank() }?.let { region ->
                                 Row(
                                     verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                                    horizontalArrangement = Arrangement.spacedBy(3.dp),
                                     modifier = Modifier
-                                        .height(24.dp)
                                         .clip(CircleShape)
-                                        .background(Color.Black.copy(alpha = 0.60f))
-                                        .border(0.75.dp, Color.White.copy(alpha = 0.32f), CircleShape)
-                                        .padding(horizontal = 8.dp),
+                                        .background(Color.Black.copy(alpha = 0.56f))
+                                        .border(0.6.dp, Color.White.copy(alpha = 0.24f), CircleShape)
+                                        .padding(horizontal = 7.dp, vertical = 2.dp),
                                 ) {
+                                    if (flag.isNotBlank()) {
+                                        Text(text = flag, fontSize = 9.5.sp)
+                                    } else {
+                                        Icon(
+                                            imageVector = Icons.Rounded.Public,
+                                            contentDescription = null,
+                                            tint = Color.White.copy(alpha = 0.85f),
+                                            modifier = Modifier.size(10.dp),
+                                        )
+                                    }
                                     Text(
-                                        text = "${profile.id} (${profile.zone})",
+                                        text = region,
                                         style = MaterialTheme.typography.labelSmall.copy(
-                                            fontSize = 10.sp,
+                                            fontSize = 9.sp,
                                             fontWeight = FontWeight.SemiBold,
                                         ),
                                         color = Color.White,
                                         maxLines = 1,
                                     )
+                                }
+                            }
+
+                            profile.squad?.takeIf { it.isNotBlank() }?.let { squad ->
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(3.dp),
+                                    modifier = Modifier
+                                        .weight(1f, fill = false)
+                                        .clip(CircleShape)
+                                        .background(Color.Black.copy(alpha = 0.56f))
+                                        .border(0.6.dp, Color.White.copy(alpha = 0.24f), CircleShape)
+                                        .padding(horizontal = 7.dp, vertical = 2.dp),
+                                ) {
                                     Icon(
-                                        imageVector = Icons.Rounded.ContentCopy,
-                                        contentDescription = stringResource(R.string.cd_copy),
-                                        tint = Color.White,
-                                        modifier = Modifier.size(10.5.dp),
+                                        imageVector = Icons.Rounded.Groups,
+                                        contentDescription = null,
+                                        tint = Color.White.copy(alpha = 0.85f),
+                                        modifier = Modifier.size(10.dp),
+                                    )
+                                    Text(
+                                        text = squad,
+                                        style = MaterialTheme.typography.labelSmall.copy(
+                                            fontSize = 9.sp,
+                                            fontWeight = FontWeight.SemiBold,
+                                        ),
+                                        color = Color.White,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis,
                                     )
                                 }
+                            }
+                        }
+
+                        // Copyable chrome ID badge
+                        Box(
+                            modifier = Modifier
+                                .minimumInteractiveComponentSize()
+                                .clip(CircleShape)
+                                .clickable {
+                                    val idText = "${profile.id} (${profile.zone})"
+                                    clipboard.setText(AnnotatedString(idText))
+                                    onShowToast("ID disalin: $idText")
+                                }
+                                .testTag("hero_copy_id_button"),
+                            contentAlignment = Alignment.CenterStart,
+                        ) {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(5.dp),
+                                modifier = Modifier
+                                    .height(23.dp)
+                                    .clip(CircleShape)
+                                    .background(Color.Black.copy(alpha = 0.72f))
+                                    .border(0.85.dp, Color.White.copy(alpha = 0.42f), CircleShape)
+                                    .padding(horizontal = 9.dp),
+                            ) {
+                                Text(
+                                    text = "ID",
+                                    style = MaterialTheme.typography.labelSmall.copy(
+                                        fontSize = 8.sp,
+                                        fontWeight = FontWeight.Black,
+                                        letterSpacing = 0.6.sp,
+                                    ),
+                                    color = Color.White.copy(alpha = 0.65f),
+                                )
+                                Text(
+                                    text = "${profile.id} (${profile.zone})",
+                                    style = MaterialTheme.typography.labelSmall.copy(
+                                        fontSize = 9.5.sp,
+                                        fontWeight = FontWeight.Bold,
+                                    ),
+                                    color = Color.White,
+                                    maxLines = 1,
+                                )
+                                Icon(
+                                    imageVector = Icons.Rounded.ContentCopy,
+                                    contentDescription = stringResource(R.string.cd_copy),
+                                    tint = Color.White,
+                                    modifier = Modifier.size(10.dp),
+                                )
                             }
                         }
                     }
                 }
 
-                // Merged monochrome Bio strip right inside the 16:9 graffiti card
+                // Inline merged Bio quote strip (pure monochrome over raw graffiti)
                 if (hasBio) {
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .clip(RoundedCornerShape(12.dp))
-                            .background(Color.Black.copy(alpha = 0.44f))
-                            .border(0.6.dp, Color.White.copy(alpha = 0.22f), RoundedCornerShape(12.dp))
-                            .padding(horizontal = 9.dp, vertical = 4.dp)
+                            .clip(RoundedCornerShape(10.dp))
+                            .background(Color.Black.copy(alpha = 0.56f))
+                            .border(0.65.dp, Color.White.copy(alpha = 0.26f), RoundedCornerShape(10.dp))
+                            .padding(horizontal = 9.dp, vertical = 3.5.dp)
                             .testTag("hero_bio_inline"),
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(7.dp),
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
                     ) {
                         Box(
                             modifier = Modifier
                                 .width(2.5.dp)
-                                .height(14.dp)
+                                .height(12.dp)
                                 .clip(CircleShape)
-                                .background(Color.White.copy(alpha = 0.88f)),
+                                .background(Color.White),
                         )
                         Text(
                             text = "“${profile.bio}”",
                             style = MaterialTheme.typography.labelSmall.copy(
-                                fontSize = 10.sp,
+                                fontSize = 9.5.sp,
                                 fontStyle = FontStyle.Italic,
                                 fontWeight = FontWeight.Medium,
-                                lineHeight = 13.sp,
-                                shadow = textShadow,
+                                lineHeight = 12.sp,
+                                shadow = heroTextShadow,
                             ),
-                            color = Color.White.copy(alpha = 0.94f),
+                            color = Color.White.copy(alpha = 0.95f),
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                         )
                     }
                 }
 
-                // Bottom row inside 16:9 card: inline quick stats on left + compact Favorit/Share icons on right
+                // Bottom chrome stats capsule + crisp Favorit/Share circles
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Row(
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
                         verticalAlignment = Alignment.CenterVertically,
                         modifier = Modifier
-                            .clip(CircleShape)
-                            .background(Color.Black.copy(alpha = 0.56f))
-                            .border(0.65.dp, Color.White.copy(alpha = 0.24f), CircleShape)
-                            .padding(horizontal = 10.dp, vertical = 4.dp),
+                            .clip(RoundedCornerShape(14.dp))
+                            .background(Color.Black.copy(alpha = 0.68f))
+                            .border(0.85.dp, Color.White.copy(alpha = 0.30f), RoundedCornerShape(14.dp))
+                            .padding(horizontal = 12.dp, vertical = 4.dp),
                     ) {
-                        InlineCardStat(value = formatCount(profile.heroes), label = "Hero")
+                        StackedCardStat(value = formatCount(profile.heroes), label = "HERO")
                         Box(
                             modifier = Modifier
-                                .size(3.dp)
-                                .clip(CircleShape)
-                                .background(Color.White.copy(alpha = 0.45f)),
+                                .width(1.dp)
+                                .height(16.dp)
+                                .background(Color.White.copy(alpha = 0.24f)),
                         )
-                        InlineCardStat(value = formatCount(profile.skinsTotal), label = "Skin")
+                        StackedCardStat(value = formatCount(profile.skinsTotal), label = "SKIN")
                         Box(
                             modifier = Modifier
-                                .size(3.dp)
-                                .clip(CircleShape)
-                                .background(Color.White.copy(alpha = 0.45f)),
+                                .width(1.dp)
+                                .height(16.dp)
+                                .background(Color.White.copy(alpha = 0.24f)),
                         )
-                        InlineCardStat(value = formatCompactCount(profile.matches), label = "Match")
+                        StackedCardStat(value = formatCompactCount(profile.matches), label = "MATCH")
                     }
 
                     Row(
-                        horizontalArrangement = Arrangement.spacedBy(4.dp),
+                        horizontalArrangement = Arrangement.spacedBy(2.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Box(
@@ -423,12 +586,12 @@ fun PlayerIdentityHeroCard(
                         ) {
                             Box(
                                 modifier = Modifier
-                                    .size(32.dp)
+                                    .size(34.dp)
                                     .clip(CircleShape)
-                                    .background(if (isFavorite) Color.White else Color.Black.copy(alpha = 0.58f))
+                                    .background(if (isFavorite) Color.White else Color.Black.copy(alpha = 0.68f))
                                     .border(
-                                        width = 0.85.dp,
-                                        color = if (isFavorite) Color.White else Color.White.copy(alpha = 0.34f),
+                                        width = 1.dp,
+                                        color = if (isFavorite) Color.White else Color.White.copy(alpha = 0.40f),
                                         shape = CircleShape,
                                     ),
                                 contentAlignment = Alignment.Center,
@@ -468,10 +631,10 @@ fun PlayerIdentityHeroCard(
                         ) {
                             Box(
                                 modifier = Modifier
-                                    .size(32.dp)
+                                    .size(34.dp)
                                     .clip(CircleShape)
-                                    .background(Color.Black.copy(alpha = 0.58f))
-                                    .border(0.85.dp, Color.White.copy(alpha = 0.34f), CircleShape),
+                                    .background(Color.Black.copy(alpha = 0.68f))
+                                    .border(1.dp, Color.White.copy(alpha = 0.40f), CircleShape),
                                 contentAlignment = Alignment.Center,
                             ) {
                                 Icon(
@@ -490,19 +653,20 @@ fun PlayerIdentityHeroCard(
 }
 
 @Composable
-private fun InlineCardStat(
+private fun StackedCardStat(
     value: String,
     label: String,
 ) {
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(3.dp),
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(0.dp),
     ) {
         Text(
             text = value,
             style = MaterialTheme.typography.labelSmall.copy(
-                fontSize = 10.5.sp,
-                fontWeight = FontWeight.Bold,
+                fontSize = 11.5.sp,
+                fontWeight = FontWeight.Black,
+                lineHeight = 13.sp,
             ),
             color = Color.White,
             maxLines = 1,
@@ -510,10 +674,12 @@ private fun InlineCardStat(
         Text(
             text = label,
             style = MaterialTheme.typography.labelSmall.copy(
-                fontSize = 9.5.sp,
-                fontWeight = FontWeight.Medium,
+                fontSize = 7.sp,
+                fontWeight = FontWeight.Bold,
+                letterSpacing = 0.7.sp,
+                lineHeight = 9.sp,
             ),
-            color = Color.White.copy(alpha = 0.72f),
+            color = Color.White.copy(alpha = 0.70f),
             maxLines = 1,
         )
     }

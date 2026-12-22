@@ -3,6 +3,7 @@ package com.example.ui.poster
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -39,6 +40,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.platform.LocalDensity
@@ -118,17 +120,18 @@ internal fun PosterPixelFilterRail(
         }
     }
 
+    val railShape = RoundedCornerShape(24.dp)
     Box(
         modifier = modifier
             .fillMaxWidth()
-            .clip(CircleShape)
+            .clip(railShape)
             .background(containerColor),
     ) {
         Box(
             modifier = Modifier
                 .fillMaxWidth()
                 .horizontalScroll(scrollState)
-                .padding(horizontal = horizontalPadding),
+                .padding(horizontal = horizontalPadding.coerceAtLeast(8.dp), vertical = 2.dp),
         ) {
             if (sliderAlpha > 0.01f && sliderWidthPx > 1f) {
                 val widthDp = with(density) { sliderWidthPx.toDp() }
@@ -139,14 +142,15 @@ internal fun PosterPixelFilterRail(
                         .width(widthDp)
                         .height(pillHeight)
                         .graphicsLayer { alpha = sliderAlpha }
-                        .clip(CircleShape)
+                        .clip(RoundedCornerShape(pillHeight / 2))
                         .background(indicatorColor),
                 )
             }
 
             Row(
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier.padding(horizontal = 2.dp),
             ) {
                 content(registerItem)
             }
@@ -398,6 +402,9 @@ internal fun PixelPosterTierPill(
         label = "gopix_tier_label",
     )
 
+    val pillShape = RoundedCornerShape(cornerRadius)
+    val checkTint = if (accentColor.luminance() > 0.55f) Color(0xFF1A1C1E) else Color.White
+
     Box(
         modifier = Modifier
             .heightIn(min = 48.dp)
@@ -410,7 +417,7 @@ internal fun PixelPosterTierPill(
                     Modifier
                 },
             )
-            .clip(CircleShape)
+            .clip(pillShape)
             .clickable(
                 interactionSource = interactionSource,
                 indication = null,
@@ -420,47 +427,34 @@ internal fun PixelPosterTierPill(
             .testTag(testTag),
         contentAlignment = Alignment.Center,
     ) {
-        val pillShape = RoundedCornerShape(cornerRadius)
-        Box(
+        Surface(
+            shape = pillShape,
+            color = if (drawOwnSurface) bgColor else Color.Transparent,
+            border = if (drawOwnSurface && selected) BorderStroke(1.25.dp, borderColor) else null,
             modifier = Modifier
                 .height(36.dp)
                 .graphicsLayer {
                     scaleX = scale
                     scaleY = scale
-                }
-                .clip(pillShape)
-                .then(
-                    if (drawOwnSurface) {
-                        Modifier
-                            .background(bgColor)
-                            .border(
-                                width = if (selected) 1.25.dp else 0.dp,
-                                color = borderColor,
-                                shape = pillShape,
-                            )
-                    } else {
-                        Modifier
-                    },
-                ),
-            contentAlignment = Alignment.Center,
+                },
         ) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(7.dp),
-                modifier = Modifier.padding(start = 10.dp, end = 9.dp),
+                modifier = Modifier.padding(horizontal = 11.dp),
             ) {
                 Box(
                     modifier = Modifier
-                        .size(if (selected) 16.dp else 8.dp)
+                        .size(if (selected) 16.dp else 9.dp)
                         .clip(CircleShape)
-                        .background(if (selected) accentColor else accentColor.copy(alpha = 0.85f)),
+                        .background(if (selected) accentColor else accentColor.copy(alpha = 0.90f)),
                     contentAlignment = Alignment.Center,
                 ) {
                     if (selected) {
                         Icon(
                             imageVector = Icons.Rounded.Check,
                             contentDescription = null,
-                            tint = Color.White,
+                            tint = checkTint,
                             modifier = Modifier.size(11.dp),
                         )
                     }

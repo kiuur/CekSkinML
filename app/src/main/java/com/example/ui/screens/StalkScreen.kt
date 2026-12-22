@@ -37,9 +37,12 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.gestures.snapping.rememberSnapFlingBehavior
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.CircleShape
@@ -89,6 +92,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -786,38 +790,77 @@ private fun HomeWelcomeSection(
             )
         }
 
-        // Decorative Editorial Posters Gallery (purely visual, non-interactive)
+        // Scrollable GoPix Editorial Posters Gallery
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text(
-                text = "Galeri Poster",
-                style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
-                color = MaterialTheme.colorScheme.onSurface,
-                modifier = Modifier.padding(horizontal = 20.dp),
-            )
-            val posters = remember {
-                listOf(
-                    Triple(R.drawable.img_home_slide_reze, "Reze", BiasAlignment(0f, -0.20f)),
-                    Triple(R.drawable.img_home_slide_manga, "Raja Iblis", BiasAlignment(0f, -0.28f)),
-                    Triple(R.drawable.img_home_banner, "kk6ay", Alignment.Center),
-                )
-            }
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 20.dp),
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween,
             ) {
-                posters.forEach { (resId, title, align) ->
+                Text(
+                    text = "Galeri Poster",
+                    style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
+                    color = MaterialTheme.colorScheme.onSurface,
+                )
+                Surface(
+                    shape = CircleShape,
+                    color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                ) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(4.dp),
+                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+                    ) {
+                        Text(
+                            text = "Geser",
+                            style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.SemiBold),
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                        Icon(
+                            imageVector = Icons.Rounded.ChevronRight,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.size(14.dp),
+                        )
+                    }
+                }
+            }
+
+            val posters = remember {
+                listOf(
+                    Triple(R.drawable.img_gallery_ryo_yamada, "Ryo Yamada", Alignment.TopCenter),
+                    Triple(R.drawable.img_gallery_kaoruko_waguri, "Kaoruko Waguri", Alignment.Center),
+                    Triple(R.drawable.img_gallery_hu_tao, "Hu Tao", Alignment.TopCenter),
+                    Triple(R.drawable.img_gallery_nico, "Nico", Alignment.TopCenter),
+                    Triple(R.drawable.img_home_slide_reze, "Reze", BiasAlignment(0f, -0.20f)),
+                )
+            }
+            val startIndex = remember(posters.size) {
+                val mid = Int.MAX_VALUE / 2
+                mid - (mid % posters.size)
+            }
+            val galleryState = rememberLazyListState(initialFirstVisibleItemIndex = startIndex)
+            val gallerySnap = rememberSnapFlingBehavior(lazyListState = galleryState)
+
+            LazyRow(
+                state = galleryState,
+                flingBehavior = gallerySnap,
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 20.dp)
+                    .clip(RoundedCornerShape(22.dp))
+                    .testTag("home_poster_gallery"),
+            ) {
+                items(count = Int.MAX_VALUE, key = { it }) { virtualIndex ->
+                    val (resId, title, align) = posters[virtualIndex % posters.size]
                     Box(
                         modifier = Modifier
-                            .weight(1f)
-                            .aspectRatio(0.78f)
-                            .clip(RoundedCornerShape(16.dp))
-                            .border(
-                                width = 1.dp,
-                                color = MaterialTheme.colorScheme.outlineVariant,
-                                shape = RoundedCornerShape(16.dp),
-                            )
+                            .width(136.dp)
+                            .aspectRatio(0.76f)
+                            .clip(RoundedCornerShape(22.dp))
                             .testTag("home_poster_${title.lowercase().replace(' ', '_')}"),
                     ) {
                         Image(
@@ -833,25 +876,22 @@ private fun HomeWelcomeSection(
                                 .background(
                                     Brush.verticalGradient(
                                         colorStops = arrayOf(
-                                            0.52f to Color.Transparent,
-                                            1.0f to Color.Black.copy(alpha = 0.78f),
+                                            0.54f to Color.Transparent,
+                                            1.0f to Color.Black.copy(alpha = 0.80f),
                                         ),
                                     ),
                                 ),
                         )
-                        Column(
+                        Text(
+                            text = title,
+                            style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
+                            color = Color.White,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
                             modifier = Modifier
                                 .align(Alignment.BottomStart)
-                                .padding(horizontal = 9.dp, vertical = 8.dp),
-                        ) {
-                            Text(
-                                text = title,
-                                style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
-                                color = Color.White,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                            )
-                        }
+                                .padding(horizontal = 11.dp, vertical = 10.dp),
+                        )
                     }
                 }
             }

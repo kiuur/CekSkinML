@@ -607,7 +607,23 @@ private fun MinimalCreditsGroup(
     val snapBehavior = rememberSnapFlingBehavior(lazyListState = listState)
     val activeIndex by remember {
         derivedStateOf {
-            listState.firstVisibleItemIndex.coerceIn(0, (rows.size - 1).coerceAtLeast(0))
+            val info = listState.layoutInfo
+            val lastIdx = (rows.size - 1).coerceAtLeast(0)
+            when {
+                rows.isEmpty() -> 0
+                !listState.canScrollForward && info.totalItemsCount > 0 -> lastIdx
+                !listState.canScrollBackward -> 0
+                else -> {
+                    val visible = info.visibleItemsInfo
+                    if (visible.isEmpty()) 0
+                    else {
+                        val center = (info.viewportStartOffset + info.viewportEndOffset) / 2
+                        visible.minByOrNull { item ->
+                            kotlin.math.abs((item.offset + item.size / 2) - center)
+                        }?.index ?: listState.firstVisibleItemIndex
+                    }
+                }
+            }.coerceIn(0, lastIdx)
         }
     }
 
@@ -619,7 +635,7 @@ private fun MinimalCreditsGroup(
             state = listState,
             flingBehavior = snapBehavior,
             horizontalArrangement = Arrangement.spacedBy(10.dp),
-            contentPadding = PaddingValues(end = 6.dp),
+            contentPadding = PaddingValues(start = 2.dp, end = 6.dp),
             modifier = Modifier.fillMaxWidth(),
         ) {
             itemsIndexed(rows, key = { _, entry -> entry.testTag }) { index, entry ->
