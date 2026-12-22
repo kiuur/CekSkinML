@@ -521,7 +521,7 @@ private data class CreditEntry(
 
 private fun creditEntries(): List<CreditEntry> = listOf(
     CreditEntry("kyuurzy", "Developer", avatarUrl = "https://github.com/kiuur.png", link = "https://github.com/kiuur", testTag = "credit_kyuurzy"),
-    CreditEntry("Szee", "my my my", avatarRes = R.drawable.img_credit_szee, link = null, testTag = "credit_szee"),
+    CreditEntry("S", "my gurl gwej", avatarRes = R.drawable.img_credit_szee, link = null, testTag = "credit_szee"),
     CreditEntry("sanzy", "Contributor", avatarUrl = "https://github.com/sanzydev.png", link = "https://github.com/sanzydev", testTag = "credit_sanzy"),
     CreditEntry("Daff404", "Contributor", avatarUrl = "https://github.com/Daff404.png", link = "https://github.com/Daff404", testTag = "credit_daff404"),
     CreditEntry("CaliphCloud", "Cloud", avatarUrl = "https://github.com/cabrata.png", link = "https://caliphcloud.web.id/", testTag = "credit_caliphcloud"),
