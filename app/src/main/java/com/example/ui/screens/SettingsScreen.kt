@@ -1,10 +1,8 @@
 package com.example.ui.screens
 
 import android.os.Build
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.snapping.rememberSnapFlingBehavior
 import androidx.compose.foundation.horizontalScroll
@@ -13,15 +11,11 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
@@ -29,8 +23,9 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.Notes
+import androidx.compose.material.icons.automirrored.rounded.OpenInNew
 import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.BarChart
 import androidx.compose.material.icons.rounded.Check
@@ -39,23 +34,25 @@ import androidx.compose.material.icons.rounded.CleaningServices
 import androidx.compose.material.icons.rounded.DarkMode
 import androidx.compose.material.icons.rounded.DeleteSweep
 import androidx.compose.material.icons.rounded.Favorite
-import androidx.compose.material.icons.rounded.History
 import androidx.compose.material.icons.rounded.HistoryToggleOff
 import androidx.compose.material.icons.rounded.Info
-import androidx.compose.material.icons.rounded.Notes
-import androidx.compose.material.icons.rounded.OpenInNew
 import androidx.compose.material.icons.rounded.Palette
 import androidx.compose.material.icons.rounded.Person
 import androidx.compose.material.icons.rounded.RestartAlt
 import androidx.compose.material.icons.rounded.Speed
 import androidx.compose.material.icons.rounded.VolunteerActivism
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
+import androidx.compose.material3.ListItem
+import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
@@ -66,8 +63,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.testTag
@@ -82,14 +79,19 @@ import com.example.R
 import com.example.data.local.AppColorPalette
 import com.example.data.local.AppSettings
 import com.example.data.local.ThemeMode
-import com.example.ui.components.PixelBentoStatTile
+import com.example.ui.components.AppTopBar
 import com.example.ui.components.PixelConfirmDialog
 import com.example.ui.components.PixelIconBadge
 import com.example.ui.components.PixelSectionLabel
-import com.example.ui.components.PixelSwitch
-import com.example.ui.components.pixelGroupItemShape
+import com.example.ui.components.QsConnectedButtonGroup
+import com.example.ui.components.QsGroupOption
+import com.example.ui.components.QsSegmentGap
+import com.example.ui.components.QsToggleTile
+import com.example.ui.components.expressiveCookieShape
+import com.example.ui.theme.MonoLabelStyle
 import com.example.ui.theme.paletteSwatchColor
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SettingsScreen(
     settings: AppSettings,
@@ -112,6 +114,7 @@ fun SettingsScreen(
     val supportsDynamicColor = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
     var showClearHistoryDialog by remember { mutableStateOf(false) }
     var showResetDialog by remember { mutableStateOf(false) }
+    val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
 
     if (showClearHistoryDialog) {
         PixelConfirmDialog(
@@ -145,434 +148,362 @@ fun SettingsScreen(
         )
     }
 
-    val statusTop = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
-
-    LazyColumn(
-        modifier = modifier.fillMaxSize(),
-        contentPadding = PaddingValues(start = 18.dp, end = 18.dp, top = statusTop + 20.dp, bottom = 180.dp),
-        verticalArrangement = Arrangement.spacedBy(20.dp),
-    ) {
-        item {
-            Column(modifier = Modifier.padding(horizontal = 6.dp)) {
-                Text(
-                    text = stringResource(R.string.settings_title),
-                    style = MaterialTheme.typography.displaySmall.copy(fontWeight = FontWeight.Bold),
-                    color = MaterialTheme.colorScheme.onSurface,
-                )
-                Text(
-                    text = "Tampilan, pencarian, dan info kk6ay",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-        }
-
-        // GoPix Bento Overview Strip (3 separate rounded tonal tiles, zero dividers)
-        item {
-            val themeLabel = when (settings.themeMode) {
-                ThemeMode.SYSTEM -> "Sistem"
-                ThemeMode.DARK -> "Gelap"
-                ThemeMode.LIGHT -> "Terang"
-            }
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                PixelBentoStatTile(
-                    label = "Tema",
-                    value = themeLabel,
-                    icon = Icons.Rounded.DarkMode,
-                    containerColor = MaterialTheme.colorScheme.primaryContainer,
-                    contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                    badgeContainerColor = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.14f),
-                    badgeContentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                    modifier = Modifier.weight(1f),
-                )
-                PixelBentoStatTile(
-                    label = "Palet",
-                    value = if (settings.dynamicColor) "Auto" else settings.colorPalette.label,
-                    icon = Icons.Rounded.Palette,
-                    containerColor = MaterialTheme.colorScheme.secondaryContainer,
-                    contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
-                    badgeContainerColor = MaterialTheme.colorScheme.onSecondaryContainer.copy(alpha = 0.14f),
-                    badgeContentColor = MaterialTheme.colorScheme.onSecondaryContainer,
-                    modifier = Modifier.weight(1f),
-                )
-                PixelBentoStatTile(
-                    label = "Riwayat",
-                    value = "$historyCount",
-                    icon = Icons.Rounded.History,
-                    containerColor = MaterialTheme.colorScheme.tertiaryContainer,
-                    contentColor = MaterialTheme.colorScheme.onTertiaryContainer,
-                    badgeContainerColor = MaterialTheme.colorScheme.onTertiaryContainer.copy(alpha = 0.14f),
-                    badgeContentColor = MaterialTheme.colorScheme.onTertiaryContainer,
-                    modifier = Modifier.weight(1f),
-                )
-            }
-        }
-
-        // Section: Credits (Swipeable GoPix Carousel)
-        item {
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                ) {
-                    PixelSectionLabel("Credits")
-                    Surface(
-                        shape = CircleShape,
-                        color = MaterialTheme.colorScheme.surfaceContainerHigh,
-                        modifier = Modifier.padding(end = 6.dp),
-                    ) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(4.dp),
-                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
-                        ) {
-                            Text(
-                                text = "Geser",
-                                style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.SemiBold),
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                            Icon(
-                                imageVector = Icons.Rounded.ChevronRight,
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                                modifier = Modifier.size(14.dp),
-                            )
-                        }
-                    }
-                }
-                MinimalCreditsGroup(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .testTag("settings_credits_card"),
-                )
-            }
-        }
-
-        // Section: Donate (GoPix expressive accent row)
-        item {
-            MinimalDonateRow(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .testTag("settings_donate_card"),
+    Scaffold(
+        modifier = modifier
+            .fillMaxSize()
+            .nestedScroll(scrollBehavior.nestedScrollConnection),
+        containerColor = MaterialTheme.colorScheme.background,
+        topBar = {
+            AppTopBar(
+                title = stringResource(R.string.settings_title),
+                scrollBehavior = scrollBehavior,
             )
-        }
-
-        // Section: Analisis
-        item {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                PixelSectionLabel(stringResource(R.string.settings_section_archive))
-                SettingsActionRow(
-                    icon = Icons.Rounded.BarChart,
-                    title = stringResource(R.string.settings_item_stats),
-                    subtitle = statsSubtitle,
-                    shape = pixelGroupItemShape(0, 1),
-                    iconContainerColor = MaterialTheme.colorScheme.primaryContainer,
-                    iconTint = MaterialTheme.colorScheme.onPrimaryContainer,
-                    onClick = onOpenStats,
-                    testTag = "settings_open_stats",
-                )
-            }
-        }
-
-        // Section: Tampilan (Connected stack with expressive tiles)
-        item {
-            val appearanceItemsCount = if (supportsDynamicColor) 3 else 2
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                PixelSectionLabel(stringResource(R.string.settings_section_theme))
-                Column(verticalArrangement = Arrangement.spacedBy(2.5.dp)) {
-                    // Tile 1: Mode Tema
+        },
+    ) { innerPadding ->
+        LazyColumn(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(innerPadding),
+            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 28.dp),
+            verticalArrangement = Arrangement.spacedBy(20.dp),
+        ) {
+            // Section: Tampilan
+            item {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    PixelSectionLabel(stringResource(R.string.settings_section_theme))
                     Surface(
-                        shape = pixelGroupItemShape(0, appearanceItemsCount),
+                        shape = MaterialTheme.shapes.large,
                         color = MaterialTheme.colorScheme.surfaceContainerLow,
                         modifier = Modifier.fillMaxWidth(),
                     ) {
-                        Column(
-                            modifier = Modifier.padding(16.dp),
-                            verticalArrangement = Arrangement.spacedBy(12.dp),
-                        ) {
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        Column {
+                            // Mode Tema with authentic MD3 SingleChoiceSegmentedButtonRow
+                            Column(
+                                modifier = Modifier.padding(16.dp),
+                                verticalArrangement = Arrangement.spacedBy(12.dp),
                             ) {
-                                PixelIconBadge(
-                                    icon = Icons.Rounded.DarkMode,
-                                    containerColor = MaterialTheme.colorScheme.primaryContainer,
-                                    contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                                ) {
+                                    PixelIconBadge(
+                                        icon = Icons.Rounded.DarkMode,
+                                        containerColor = MaterialTheme.colorScheme.primaryContainer,
+                                        contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                                    )
+                                    Text(
+                                        text = stringResource(R.string.settings_theme_mode),
+                                        style = MaterialTheme.typography.titleMedium,
+                                    )
+                                }
+
+                                val modeOptions = listOf(
+                                    QsGroupOption(ThemeMode.SYSTEM, stringResource(R.string.settings_mode_system), testTag = "theme_mode_system"),
+                                    QsGroupOption(ThemeMode.DARK, stringResource(R.string.settings_mode_dark), testTag = "theme_mode_dark"),
+                                    QsGroupOption(ThemeMode.LIGHT, stringResource(R.string.settings_mode_light), testTag = "theme_mode_light"),
                                 )
-                                Text(
-                                    text = stringResource(R.string.settings_theme_mode),
-                                    style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
-                                    color = MaterialTheme.colorScheme.onSurface,
+                                QsConnectedButtonGroup(
+                                    options = modeOptions,
+                                    selected = settings.themeMode,
+                                    onSelect = onSetThemeMode,
                                 )
                             }
 
-                            val modes = listOf(
-                                ThemeMode.SYSTEM to R.string.settings_mode_system,
-                                ThemeMode.DARK to R.string.settings_mode_dark,
-                                ThemeMode.LIGHT to R.string.settings_mode_light,
-                            )
-                            SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
-                                modes.forEachIndexed { index, (mode, labelRes) ->
-                                    SegmentedButton(
-                                        selected = settings.themeMode == mode,
-                                        onClick = { onSetThemeMode(mode) },
-                                        shape = SegmentedButtonDefaults.itemShape(index, modes.size),
-                                        colors = SegmentedButtonDefaults.colors(
-                                            activeContainerColor = MaterialTheme.colorScheme.primaryContainer,
-                                            activeContentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                                            inactiveContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-                                            inactiveContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                                            activeBorderColor = Color.Transparent,
-                                            inactiveBorderColor = Color.Transparent,
-                                        ),
-                                        modifier = Modifier.testTag("theme_mode_${mode.name.lowercase()}"),
-                                    ) {
-                                        Text(text = stringResource(labelRes), maxLines = 1)
+                            QsSegmentGap()
+
+                            // Palet Warna with MD3 FilterChips
+                            Column(
+                                modifier = Modifier.padding(16.dp),
+                                verticalArrangement = Arrangement.spacedBy(12.dp),
+                            ) {
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                                ) {
+                                    PixelIconBadge(
+                                        icon = Icons.Rounded.Palette,
+                                        containerColor = MaterialTheme.colorScheme.secondaryContainer,
+                                        contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                                    )
+                                    Text(
+                                        text = "Palet Warna",
+                                        style = MaterialTheme.typography.titleMedium,
+                                    )
+                                }
+                                Row(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .horizontalScroll(rememberScrollState()),
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                ) {
+                                    AppColorPalette.entries.forEach { palette ->
+                                        val isSelected = !settings.dynamicColor && settings.colorPalette == palette
+                                        val accent = paletteSwatchColor(palette)
+                                        ColorPaletteChip(
+                                            palette = palette,
+                                            accentColor = accent,
+                                            selected = isSelected,
+                                            onClick = { onSetColorPalette(palette) },
+                                        )
                                     }
                                 }
                             }
-                        }
-                    }
 
-                    // Tile 2: Palet Warna
-                    Surface(
-                        shape = pixelGroupItemShape(1, appearanceItemsCount),
-                        color = MaterialTheme.colorScheme.surfaceContainerLow,
-                        modifier = Modifier.fillMaxWidth(),
-                    ) {
-                        Column(
-                            modifier = Modifier.padding(16.dp),
-                            verticalArrangement = Arrangement.spacedBy(12.dp),
-                        ) {
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(12.dp),
-                            ) {
-                                PixelIconBadge(
-                                    icon = Icons.Rounded.Palette,
-                                    containerColor = MaterialTheme.colorScheme.secondaryContainer,
-                                    contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
-                                )
-                                Text(
-                                    text = "Palet Warna",
-                                    style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
-                                    color = MaterialTheme.colorScheme.onSurface,
-                                )
-                            }
-                            Row(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .horizontalScroll(rememberScrollState()),
-                                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                            ) {
-                                AppColorPalette.entries.forEach { palette ->
-                                    val isSelected = !settings.dynamicColor && settings.colorPalette == palette
-                                    val accent = paletteSwatchColor(palette)
-                                    ColorPaletteChip(
-                                        palette = palette,
-                                        accentColor = accent,
-                                        selected = isSelected,
-                                        onClick = { onSetColorPalette(palette) },
+                            if (supportsDynamicColor) {
+                                QsSegmentGap()
+                                Row(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(16.dp),
+                                ) {
+                                    QsToggleTile(
+                                        title = stringResource(R.string.settings_dynamic_color_desc),
+                                        value = stringResource(R.string.settings_dynamic_color),
+                                        checked = settings.dynamicColor,
+                                        icon = Icons.Rounded.AutoAwesome,
+                                        activeContainerColor = MaterialTheme.colorScheme.tertiaryContainer,
+                                        activeContentColor = MaterialTheme.colorScheme.onTertiaryContainer,
+                                        onCheckedChange = onSetDynamicColor,
+                                        testTag = "switch_dynamic_color",
+                                        modifier = Modifier.fillMaxWidth(),
                                     )
                                 }
                             }
                         }
                     }
+                }
+            }
 
-                    // Tile 3: Dynamic Color (Android 12+)
-                    if (supportsDynamicColor) {
-                        SettingsSwitchRow(
+            // Section: Android 16 QS-Style Quick Settings Toggle Tiles (like "07:30 AM / 12:30 PM")
+            item {
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    PixelSectionLabel("Preferensi")
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    ) {
+                        QsToggleTile(
+                            title = "Bio di hasil cari",
+                            value = "Bio Pemain",
+                            checked = settings.showPlayerBio,
+                            icon = Icons.AutoMirrored.Rounded.Notes,
+                            activeContainerColor = MaterialTheme.colorScheme.primaryContainer,
+                            activeContentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                            onCheckedChange = onSetShowPlayerBio,
+                            testTag = "switch_show_bio",
+                            modifier = Modifier.weight(1f),
+                        )
+                        QsToggleTile(
+                            title = "Cache & waktu",
+                            value = "Latensi",
+                            checked = settings.showLatencyBadge,
+                            icon = Icons.Rounded.Speed,
+                            activeContainerColor = MaterialTheme.colorScheme.secondaryContainer,
+                            activeContentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                            onCheckedChange = onSetShowLatencyBadge,
+                            testTag = "switch_show_latency",
+                            modifier = Modifier.weight(1f),
+                        )
+                    }
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    ) {
+                        QsToggleTile(
+                            title = "Simpan otomatis",
+                            value = "Riwayat",
+                            checked = settings.saveHistoryEnabled,
+                            icon = Icons.Rounded.HistoryToggleOff,
+                            activeContainerColor = MaterialTheme.colorScheme.tertiaryContainer,
+                            activeContentColor = MaterialTheme.colorScheme.onTertiaryContainer,
+                            onCheckedChange = onSetSaveHistoryEnabled,
+                            testTag = "switch_save_history",
+                            modifier = Modifier.weight(1f),
+                        )
+                        QsToggleTile(
+                            title = "Efek zoom kartu",
+                            value = "Zoom Skin",
+                            checked = settings.skinCardZoomEffect,
                             icon = Icons.Rounded.AutoAwesome,
-                            title = stringResource(R.string.settings_dynamic_color),
-                            subtitle = stringResource(R.string.settings_dynamic_color_desc),
-                            checked = settings.dynamicColor,
-                            shape = pixelGroupItemShape(2, appearanceItemsCount),
-                            iconContainerColor = MaterialTheme.colorScheme.tertiaryContainer,
-                            iconTint = MaterialTheme.colorScheme.onTertiaryContainer,
-                            onCheckedChange = onSetDynamicColor,
-                            testTag = "switch_dynamic_color",
+                            activeContainerColor = MaterialTheme.colorScheme.primaryContainer,
+                            activeContentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                            onCheckedChange = onSetSkinCardZoomEffect,
+                            testTag = "switch_skin_zoom",
+                            modifier = Modifier.weight(1f),
                         )
                     }
                 }
             }
-        }
 
-        // Section: Pencarian & Data (Connected stack)
-        item {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                PixelSectionLabel("Pencarian & Tampilan Data")
-                Column(verticalArrangement = Arrangement.spacedBy(2.5.dp)) {
-                    SettingsSwitchRow(
-                        icon = Icons.Rounded.Notes,
-                        title = "Tampilkan Bio Pemain",
-                        subtitle = "Munculkan bio di hasil pencarian dan profil",
-                        checked = settings.showPlayerBio,
-                        shape = pixelGroupItemShape(0, 3),
-                        iconContainerColor = MaterialTheme.colorScheme.primaryContainer,
-                        iconTint = MaterialTheme.colorScheme.onPrimaryContainer,
-                        onCheckedChange = onSetShowPlayerBio,
-                        testTag = "switch_show_bio",
-                    )
-                    SettingsSwitchRow(
-                        icon = Icons.Rounded.Speed,
-                        title = "Status Cache & Waktu",
-                        subtitle = "Lencana Cached/Live dan durasi muat",
-                        checked = settings.showLatencyBadge,
-                        shape = pixelGroupItemShape(1, 3),
-                        iconContainerColor = MaterialTheme.colorScheme.secondaryContainer,
-                        iconTint = MaterialTheme.colorScheme.onSecondaryContainer,
-                        onCheckedChange = onSetShowLatencyBadge,
-                        testTag = "switch_show_latency",
-                    )
-                    SettingsSwitchRow(
-                        icon = Icons.Rounded.HistoryToggleOff,
-                        title = "Simpan Riwayat Otomatis",
-                        subtitle = "Simpan akun yang diperiksa secara lokal",
-                        checked = settings.saveHistoryEnabled,
-                        shape = pixelGroupItemShape(2, 3),
-                        iconContainerColor = MaterialTheme.colorScheme.tertiaryContainer,
-                        iconTint = MaterialTheme.colorScheme.onTertiaryContainer,
-                        onCheckedChange = onSetSaveHistoryEnabled,
-                        testTag = "switch_save_history",
-                    )
-                }
-            }
-        }
-
-        // Section: Penyimpanan & Reset (Connected stack)
-        item {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                PixelSectionLabel("Penyimpanan & Reset")
-                Column(verticalArrangement = Arrangement.spacedBy(2.5.dp)) {
-                    SettingsActionRow(
-                        icon = Icons.Rounded.CleaningServices,
-                        title = "Bersihkan Cache Gambar",
-                        subtitle = "Hapus cache sementara foto & skin",
-                        shape = pixelGroupItemShape(0, 4),
-                        iconContainerColor = MaterialTheme.colorScheme.secondaryContainer,
-                        iconTint = MaterialTheme.colorScheme.onSecondaryContainer,
-                        onClick = onClearImageCache,
-                        testTag = "settings_clear_cache",
-                    )
-                    SettingsActionRow(
-                        icon = Icons.Rounded.DeleteSweep,
-                        title = "Hapus Semua Riwayat",
-                        subtitle = "$historyCount akun tersimpan secara lokal",
-                        shape = pixelGroupItemShape(1, 4),
-                        iconContainerColor = MaterialTheme.colorScheme.errorContainer,
-                        iconTint = MaterialTheme.colorScheme.onErrorContainer,
-                        onClick = { showClearHistoryDialog = true },
-                        destructive = true,
-                        enabled = historyCount > 0,
-                        testTag = "settings_clear_history",
-                    )
-                    SettingsActionRow(
-                        icon = Icons.Rounded.Info,
-                        title = "Tampilkan Info Awal",
-                        subtitle = "Lihat kembali kontak owner & tips singkat",
-                        shape = pixelGroupItemShape(2, 4),
-                        iconContainerColor = MaterialTheme.colorScheme.primaryContainer,
-                        iconTint = MaterialTheme.colorScheme.onPrimaryContainer,
-                        onClick = onShowStartupToasts,
-                        testTag = "settings_show_startup_toasts",
-                    )
-                    SettingsActionRow(
-                        icon = Icons.Rounded.RestartAlt,
-                        title = "Reset Pengaturan",
-                        subtitle = "Kembalikan seluruh preferensi ke bawaan",
-                        shape = pixelGroupItemShape(3, 4),
-                        iconContainerColor = MaterialTheme.colorScheme.tertiaryContainer,
-                        iconTint = MaterialTheme.colorScheme.onTertiaryContainer,
-                        onClick = { showResetDialog = true },
-                        testTag = "settings_reset_all",
-                    )
-                }
-            }
-        }
-
-        // Section: Tentang & Versi (Connected stack)
-        item {
-            Column(
-                verticalArrangement = Arrangement.spacedBy(8.dp),
-                modifier = Modifier.testTag("settings_about_section"),
-            ) {
-                PixelSectionLabel("Tentang & Versi")
-                Column(verticalArrangement = Arrangement.spacedBy(2.5.dp)) {
+            // Section: Analisis
+            item {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    PixelSectionLabel(stringResource(R.string.settings_section_archive))
                     Surface(
-                        shape = pixelGroupItemShape(0, 4),
+                        shape = MaterialTheme.shapes.large,
                         color = MaterialTheme.colorScheme.surfaceContainerLow,
                         modifier = Modifier.fillMaxWidth(),
                     ) {
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(16.dp),
-                            verticalAlignment = Alignment.Top,
-                            horizontalArrangement = Arrangement.spacedBy(14.dp),
-                        ) {
-                            PixelIconBadge(
-                                icon = Icons.Rounded.Info,
-                                containerColor = MaterialTheme.colorScheme.primaryContainer,
-                                contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                        SettingsActionListItem(
+                            icon = Icons.Rounded.BarChart,
+                            title = stringResource(R.string.settings_item_stats),
+                            subtitle = statsSubtitle,
+                            iconContainerColor = MaterialTheme.colorScheme.primaryContainer,
+                            iconTint = MaterialTheme.colorScheme.onPrimaryContainer,
+                            onClick = onOpenStats,
+                            testTag = "settings_open_stats",
+                        )
+                    }
+                }
+            }
+
+            // Section: Penyimpanan & Reset
+            item {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    PixelSectionLabel("Penyimpanan & Reset")
+                    Surface(
+                        shape = MaterialTheme.shapes.large,
+                        color = MaterialTheme.colorScheme.surfaceContainerLow,
+                        modifier = Modifier.fillMaxWidth(),
+                    ) {
+                        Column {
+                            SettingsActionListItem(
+                                icon = Icons.Rounded.CleaningServices,
+                                title = "Bersihkan Cache Gambar",
+                                subtitle = "Hapus cache sementara foto & skin",
+                                iconContainerColor = MaterialTheme.colorScheme.secondaryContainer,
+                                iconTint = MaterialTheme.colorScheme.onSecondaryContainer,
+                                onClick = onClearImageCache,
+                                testTag = "settings_clear_cache",
                             )
-                            Column(
-                                modifier = Modifier.weight(1f),
-                                verticalArrangement = Arrangement.spacedBy(4.dp),
-                            ) {
-                                Row(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.SpaceBetween,
-                                ) {
-                                    Text(
-                                        text = stringResource(R.string.settings_about),
-                                        style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
-                                        color = MaterialTheme.colorScheme.onSurface,
-                                        modifier = Modifier.weight(1f),
-                                    )
-                                    Surface(
-                                        shape = CircleShape,
-                                        color = MaterialTheme.colorScheme.primaryContainer,
-                                    ) {
-                                        Text(
-                                            text = "v${BuildConfig.VERSION_NAME}",
-                                            style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
-                                            color = MaterialTheme.colorScheme.onPrimaryContainer,
-                                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
-                                        )
-                                    }
-                                }
-                                Text(
-                                    text = stringResource(R.string.settings_about_desc),
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                )
-                            }
+                            QsSegmentGap()
+                            SettingsActionListItem(
+                                icon = Icons.Rounded.DeleteSweep,
+                                title = "Hapus Semua Riwayat",
+                                subtitle = "$historyCount akun tersimpan secara lokal",
+                                iconContainerColor = MaterialTheme.colorScheme.errorContainer,
+                                iconTint = MaterialTheme.colorScheme.onErrorContainer,
+                                onClick = { showClearHistoryDialog = true },
+                                destructive = true,
+                                enabled = historyCount > 0,
+                                testTag = "settings_clear_history",
+                            )
+                            QsSegmentGap()
+                            SettingsActionListItem(
+                                icon = Icons.Rounded.Info,
+                                title = "Tampilkan Info Awal",
+                                subtitle = "Lihat kembali kontak owner & tips singkat",
+                                iconContainerColor = MaterialTheme.colorScheme.primaryContainer,
+                                iconTint = MaterialTheme.colorScheme.onPrimaryContainer,
+                                onClick = onShowStartupToasts,
+                                testTag = "settings_show_startup_toasts",
+                            )
+                            QsSegmentGap()
+                            SettingsActionListItem(
+                                icon = Icons.Rounded.RestartAlt,
+                                title = "Reset Pengaturan",
+                                subtitle = "Kembalikan seluruh preferensi ke bawaan",
+                                iconContainerColor = MaterialTheme.colorScheme.tertiaryContainer,
+                                iconTint = MaterialTheme.colorScheme.onTertiaryContainer,
+                                onClick = { showResetDialog = true },
+                                testTag = "settings_reset_all",
+                            )
                         }
                     }
+                }
+            }
 
-                    SettingsInfoRow(
-                        label = "Versi",
-                        value = BuildConfig.VERSION_NAME,
-                        shape = pixelGroupItemShape(1, 4),
-                        testTag = "settings_version_name",
+            // Donate Card
+            item {
+                MinimalDonateRow(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .testTag("settings_donate_card"),
+                )
+            }
+
+            // Credits Carousel
+            item {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                    ) {
+                        PixelSectionLabel("Credits")
+                        Text(
+                            text = "Geser",
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.padding(end = 4.dp),
+                        )
+                    }
+                    MinimalCreditsGroup(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .testTag("settings_credits_card"),
                     )
-                    SettingsInfoRow(
-                        label = "Build",
-                        value = BuildConfig.VERSION_CODE.toString(),
-                        shape = pixelGroupItemShape(2, 4),
-                        testTag = "settings_version_code",
-                    )
-                    SettingsInfoRow(
-                        label = "Package",
-                        value = BuildConfig.APPLICATION_ID,
-                        shape = pixelGroupItemShape(3, 4),
-                        testTag = "settings_package_id",
-                    )
+                }
+            }
+
+            // Section: Tentang & Versi
+            item {
+                Column(
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                    modifier = Modifier.testTag("settings_about_section"),
+                ) {
+                    PixelSectionLabel("Tentang & Versi")
+                    Surface(
+                        shape = MaterialTheme.shapes.large,
+                        color = MaterialTheme.colorScheme.surfaceContainerLow,
+                        modifier = Modifier.fillMaxWidth(),
+                    ) {
+                        Column {
+                            ListItem(
+                                colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+                                leadingContent = {
+                                    PixelIconBadge(
+                                        icon = Icons.Rounded.Info,
+                                        containerColor = MaterialTheme.colorScheme.primaryContainer,
+                                        contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                                    )
+                                },
+                                headlineContent = {
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.SpaceBetween,
+                                    ) {
+                                        Text(
+                                            text = stringResource(R.string.settings_about),
+                                            style = MaterialTheme.typography.titleMedium,
+                                            modifier = Modifier.weight(1f),
+                                        )
+                                        Surface(
+                                            shape = MaterialTheme.shapes.small,
+                                            color = MaterialTheme.colorScheme.primaryContainer,
+                                        ) {
+                                            Text(
+                                                text = "v${BuildConfig.VERSION_NAME}",
+                                                style = MonoLabelStyle,
+                                                color = MaterialTheme.colorScheme.onPrimaryContainer,
+                                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
+                                            )
+                                        }
+                                    }
+                                },
+                                supportingContent = {
+                                    Text(stringResource(R.string.settings_about_desc))
+                                },
+                            )
+                            QsSegmentGap()
+                            SettingsInfoRow("Versi", BuildConfig.VERSION_NAME, "settings_version_name")
+                            QsSegmentGap()
+                            SettingsInfoRow("Build", BuildConfig.VERSION_CODE.toString(), "settings_version_code")
+                            QsSegmentGap()
+                            SettingsInfoRow("Package", BuildConfig.APPLICATION_ID, "settings_package_id")
+                        }
+                    }
                 }
             }
         }
@@ -635,25 +566,14 @@ private fun MinimalCreditsGroup(
             state = listState,
             flingBehavior = snapBehavior,
             horizontalArrangement = Arrangement.spacedBy(10.dp),
-            contentPadding = PaddingValues(start = 2.dp, end = 6.dp),
             modifier = Modifier.fillMaxWidth(),
         ) {
             itemsIndexed(rows, key = { _, entry -> entry.testTag }) { index, entry ->
                 val accentIndex = index % 3
                 val cardBg = when (accentIndex) {
-                    0 -> MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.65f)
-                    1 -> MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.72f)
-                    else -> MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = 0.68f)
-                }
-                val badgeBg = when (accentIndex) {
-                    0 -> MaterialTheme.colorScheme.primary
-                    1 -> MaterialTheme.colorScheme.secondary
-                    else -> MaterialTheme.colorScheme.tertiary
-                }
-                val badgeFg = when (accentIndex) {
-                    0 -> MaterialTheme.colorScheme.onPrimary
-                    1 -> MaterialTheme.colorScheme.onSecondary
-                    else -> MaterialTheme.colorScheme.onTertiary
+                    0 -> MaterialTheme.colorScheme.primaryContainer
+                    1 -> MaterialTheme.colorScheme.secondaryContainer
+                    else -> MaterialTheme.colorScheme.tertiaryContainer
                 }
                 val titleColor = when (accentIndex) {
                     0 -> MaterialTheme.colorScheme.onPrimaryContainer
@@ -667,8 +587,8 @@ private fun MinimalCreditsGroup(
                     avatarUrl = entry.avatarUrl,
                     avatarRes = entry.avatarRes,
                     containerColor = cardBg,
-                    badgeContainerColor = badgeBg,
-                    badgeContentColor = badgeFg,
+                    badgeContainerColor = titleColor,
+                    badgeContentColor = cardBg,
                     titleColor = titleColor,
                     onClick = entry.link?.let<String, () -> Unit> { link ->
                         { runCatching { uriHandler.openUri(link) } }
@@ -678,7 +598,6 @@ private fun MinimalCreditsGroup(
             }
         }
 
-        // Expressive dot/capsule indicator matching current scroll position
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.Center,
@@ -690,14 +609,11 @@ private fun MinimalCreditsGroup(
                     modifier = Modifier
                         .padding(horizontal = 3.dp)
                         .height(6.dp)
-                        .width(if (isActive) 20.dp else 6.dp)
+                        .width(if (isActive) 18.dp else 6.dp)
                         .clip(CircleShape)
                         .background(
-                            if (isActive) {
-                                MaterialTheme.colorScheme.primary
-                            } else {
-                                MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.28f)
-                            },
+                            if (isActive) MaterialTheme.colorScheme.primary
+                            else MaterialTheme.colorScheme.outlineVariant,
                         ),
                 )
             }
@@ -718,94 +634,58 @@ private fun CreditCarouselCard(
     onClick: (() -> Unit)?,
     testTag: String,
 ) {
-    val shape = RoundedCornerShape(28.dp)
-    Surface(
-        shape = shape,
-        color = containerColor,
+    Card(
+        shape = MaterialTheme.shapes.large,
+        colors = CardDefaults.cardColors(containerColor = containerColor),
         modifier = Modifier
-            .width(188.dp)
-            .clip(shape)
+            .width(176.dp)
             .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
             .testTag(testTag),
     ) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
+                .padding(14.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.Top,
             ) {
-                Box(
-                    modifier = Modifier
-                        .size(62.dp)
-                        .clip(CircleShape)
-                        .background(badgeContainerColor.copy(alpha = 0.18f)),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    CreditCircleAvatar(
-                        avatarUrl = avatarUrl,
-                        avatarRes = avatarRes,
-                        contentDescription = name,
-                        sizeDp = 54,
-                    )
-                }
-
-                if (onClick != null) {
-                    Box(
-                        modifier = Modifier
-                            .size(32.dp)
-                            .clip(CircleShape)
-                            .background(titleColor.copy(alpha = 0.12f)),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        Icon(
-                            imageVector = Icons.Rounded.OpenInNew,
-                            contentDescription = "Buka $name",
-                            tint = titleColor,
-                            modifier = Modifier.size(15.dp),
-                        )
-                    }
-                } else {
-                    Box(
-                        modifier = Modifier
-                            .size(32.dp)
-                            .clip(CircleShape)
-                            .background(titleColor.copy(alpha = 0.12f)),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        Icon(
-                            imageVector = Icons.Rounded.Favorite,
-                            contentDescription = null,
-                            tint = titleColor,
-                            modifier = Modifier.size(15.dp),
-                        )
-                    }
-                }
+                CreditCircleAvatar(
+                    avatarUrl = avatarUrl,
+                    avatarRes = avatarRes,
+                    contentDescription = name,
+                    sizeDp = 50,
+                )
+                Icon(
+                    imageVector = if (onClick != null) Icons.AutoMirrored.Rounded.OpenInNew else Icons.Rounded.Favorite,
+                    contentDescription = if (onClick != null) "Buka $name" else null,
+                    tint = titleColor.copy(alpha = 0.8f),
+                    modifier = Modifier.size(18.dp),
+                )
             }
 
-            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(
                     text = name,
-                    style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.ExtraBold),
+                    style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
                     color = titleColor,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
                 Surface(
-                    shape = CircleShape,
+                    shape = MaterialTheme.shapes.small,
                     color = badgeContainerColor,
                 ) {
                     Text(
                         text = subtitle,
-                        style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
+                        style = MaterialTheme.typography.labelSmall,
                         color = badgeContentColor,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
                     )
                 }
             }
@@ -820,77 +700,56 @@ private fun MinimalDonateRow(
     val uriHandler = LocalUriHandler.current
     val donateUrl = "https://trakteer.id/kyuurzy/support"
 
-    Surface(
-        shape = RoundedCornerShape(28.dp),
-        color = MaterialTheme.colorScheme.tertiaryContainer,
-        modifier = modifier
-            .clip(RoundedCornerShape(28.dp))
-            .clickable { runCatching { uriHandler.openUri(donateUrl) } },
+    Card(
+        onClick = { runCatching { uriHandler.openUri(donateUrl) } },
+        shape = MaterialTheme.shapes.large,
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.tertiaryContainer,
+            contentColor = MaterialTheme.colorScheme.onTertiaryContainer,
+        ),
+        modifier = modifier,
     ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 16.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(14.dp),
-        ) {
-            PixelIconBadge(
-                icon = Icons.Rounded.VolunteerActivism,
-                containerColor = MaterialTheme.colorScheme.onTertiaryContainer.copy(alpha = 0.14f),
-                contentColor = MaterialTheme.colorScheme.onTertiaryContainer,
-                size = 44.dp,
-                iconSize = 22.dp,
-                contentDescription = "Donate",
-            )
-            Column(modifier = Modifier.weight(1f)) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(5.dp),
-                ) {
-                    Text(
-                        text = "Donate",
-                        style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
-                        color = MaterialTheme.colorScheme.onTertiaryContainer,
-                    )
-                    Icon(
-                        imageVector = Icons.Rounded.Favorite,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onTertiaryContainer,
-                        modifier = Modifier.size(14.dp),
-                    )
-                }
+        ListItem(
+            colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+            leadingContent = {
+                PixelIconBadge(
+                    icon = Icons.Rounded.VolunteerActivism,
+                    containerColor = MaterialTheme.colorScheme.onTertiaryContainer.copy(alpha = 0.14f),
+                    contentColor = MaterialTheme.colorScheme.onTertiaryContainer,
+                    contentDescription = "Donate",
+                )
+            },
+            headlineContent = {
+                Text(
+                    text = "Donate",
+                    style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
+                    color = MaterialTheme.colorScheme.onTertiaryContainer,
+                )
+            },
+            supportingContent = {
                 Text(
                     text = "trakteer.id/kyuurzy/support",
-                    style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onTertiaryContainer.copy(alpha = 0.80f),
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
-            }
-            Box(
-                modifier = Modifier
-                    .size(34.dp)
-                    .clip(CircleShape)
-                    .background(MaterialTheme.colorScheme.onTertiaryContainer.copy(alpha = 0.14f)),
-                contentAlignment = Alignment.Center,
-            ) {
+            },
+            trailingContent = {
                 Icon(
-                    imageVector = Icons.Rounded.OpenInNew,
+                    imageVector = Icons.AutoMirrored.Rounded.OpenInNew,
                     contentDescription = "Buka halaman Trakteer",
                     tint = MaterialTheme.colorScheme.onTertiaryContainer,
-                    modifier = Modifier.size(16.dp),
                 )
-            }
-        }
+            },
+        )
     }
 }
 
 @Composable
-private fun SettingsActionRow(
+private fun SettingsActionListItem(
     icon: ImageVector,
     title: String,
     subtitle: String,
-    shape: Shape,
     iconContainerColor: Color,
     iconTint: Color,
     onClick: () -> Unit,
@@ -898,61 +757,45 @@ private fun SettingsActionRow(
     destructive: Boolean = false,
     enabled: Boolean = true,
 ) {
-    Surface(
-        shape = shape,
-        color = MaterialTheme.colorScheme.surfaceContainerLow,
+    ListItem(
         modifier = Modifier
-            .fillMaxWidth()
-            .clip(shape)
             .clickable(enabled = enabled, onClick = onClick)
             .testTag(testTag),
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 14.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(14.dp),
-        ) {
+        colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+        leadingContent = {
             PixelIconBadge(
                 icon = icon,
                 containerColor = if (enabled) iconContainerColor else MaterialTheme.colorScheme.surfaceContainerHigh,
                 contentColor = if (enabled) iconTint else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.45f),
             )
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = title,
-                    style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
-                    color = when {
-                        !enabled -> MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f)
-                        destructive -> MaterialTheme.colorScheme.error
-                        else -> MaterialTheme.colorScheme.onSurface
-                    },
-                )
-                Text(
-                    text = subtitle,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = if (enabled) 1f else 0.5f),
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-            }
-            Box(
-                modifier = Modifier
-                    .size(28.dp)
-                    .clip(CircleShape)
-                    .background(MaterialTheme.colorScheme.surfaceContainerHigh),
-                contentAlignment = Alignment.Center,
-            ) {
-                Icon(
-                    imageVector = Icons.Rounded.ChevronRight,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = if (enabled) 0.9f else 0.35f),
-                    modifier = Modifier.size(16.dp),
-                )
-            }
-        }
-    }
+        },
+        headlineContent = {
+            Text(
+                text = title,
+                style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
+                color = when {
+                    !enabled -> MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f)
+                    destructive -> MaterialTheme.colorScheme.error
+                    else -> MaterialTheme.colorScheme.onSurface
+                },
+            )
+        },
+        supportingContent = {
+            Text(
+                text = subtitle,
+                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = if (enabled) 1f else 0.5f),
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        },
+        trailingContent = {
+            Icon(
+                imageVector = Icons.Rounded.ChevronRight,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = if (enabled) 1f else 0.35f),
+            )
+        },
+    )
 }
 
 @Composable
@@ -962,62 +805,42 @@ private fun ColorPaletteChip(
     selected: Boolean,
     onClick: () -> Unit,
 ) {
-    val shape = CircleShape
-    val bgColor = if (selected) {
-        accentColor.copy(alpha = 0.22f)
-    } else {
-        MaterialTheme.colorScheme.surfaceContainerHigh
-    }
-    val borderColor = if (selected) accentColor else Color.Transparent
-
-    Row(
+    val swatchShape = if (selected) expressiveCookieShape(lobes = 8, amplitude = 0.11f) else CircleShape
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(6.dp),
         modifier = Modifier
-            .height(48.dp)
-            .clip(shape)
-            .background(bgColor)
-            .border(
-                width = if (selected) 2.dp else 0.dp,
-                color = borderColor,
-                shape = shape,
-            )
+            .clip(MaterialTheme.shapes.medium)
             .clickable(onClick = onClick)
-            .padding(horizontal = 14.dp)
+            .padding(horizontal = 8.dp, vertical = 4.dp)
             .testTag("palette_${palette.name.lowercase()}"),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         Box(
             modifier = Modifier
-                .size(22.dp)
-                .clip(CircleShape),
+                .size(48.dp)
+                .clip(swatchShape)
+                .background(if (selected) accentColor else accentColor.copy(alpha = 0.28f)),
             contentAlignment = Alignment.Center,
         ) {
-            Canvas(modifier = Modifier.fillMaxSize()) {
-                drawArc(
-                    color = Color(0xFF141821),
-                    startAngle = 90f,
-                    sweepAngle = 180f,
-                    useCenter = true,
-                )
-                drawArc(
-                    color = accentColor,
-                    startAngle = -90f,
-                    sweepAngle = 180f,
-                    useCenter = true,
-                )
-            }
             if (selected) {
                 Icon(
                     imageVector = Icons.Rounded.Check,
                     contentDescription = null,
                     tint = Color.White,
-                    modifier = Modifier.size(12.dp),
+                    modifier = Modifier.size(20.dp),
+                )
+            } else {
+                Box(
+                    modifier = Modifier
+                        .size(22.dp)
+                        .clip(CircleShape)
+                        .background(accentColor),
                 )
             }
         }
         Text(
             text = palette.label,
-            style = MaterialTheme.typography.labelLarge.copy(
+            style = MaterialTheme.typography.labelSmall.copy(
                 fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
             ),
             color = if (selected) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
@@ -1065,98 +888,35 @@ private fun CreditCircleAvatar(
 }
 
 @Composable
-private fun SettingsSwitchRow(
-    icon: ImageVector,
-    title: String,
-    subtitle: String,
-    checked: Boolean,
-    shape: Shape,
-    iconContainerColor: Color,
-    iconTint: Color,
-    onCheckedChange: (Boolean) -> Unit,
-    testTag: String,
-) {
-    Surface(
-        shape = shape,
-        color = MaterialTheme.colorScheme.surfaceContainerLow,
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(shape)
-            .clickable { onCheckedChange(!checked) }
-            .testTag(testTag),
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 14.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(14.dp),
-        ) {
-            PixelIconBadge(
-                icon = icon,
-                containerColor = if (checked) iconContainerColor else MaterialTheme.colorScheme.surfaceContainerHigh,
-                contentColor = if (checked) iconTint else MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = title,
-                    style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
-                    color = MaterialTheme.colorScheme.onSurface,
-                )
-                Text(
-                    text = subtitle,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-            PixelSwitch(
-                checked = checked,
-                onCheckedChange = onCheckedChange,
-            )
-        }
-    }
-}
-
-@Composable
 private fun SettingsInfoRow(
     label: String,
     value: String,
-    shape: Shape,
     testTag: String,
 ) {
-    Surface(
-        shape = shape,
-        color = MaterialTheme.colorScheme.surfaceContainerLow,
-        modifier = Modifier
-            .fillMaxWidth()
-            .testTag(testTag),
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 18.dp, vertical = 14.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween,
-        ) {
+    ListItem(
+        modifier = Modifier.testTag(testTag),
+        colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+        headlineContent = {
             Text(
                 text = label,
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            Spacer(modifier = Modifier.width(12.dp))
+        },
+        trailingContent = {
             Surface(
-                shape = CircleShape,
+                shape = MaterialTheme.shapes.small,
                 color = MaterialTheme.colorScheme.surfaceContainerHigh,
             ) {
                 Text(
                     text = value,
-                    style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold),
+                    style = MonoLabelStyle,
                     color = MaterialTheme.colorScheme.onSurface,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 5.dp),
+                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
                 )
             }
-        }
-    }
+        },
+    )
 }
