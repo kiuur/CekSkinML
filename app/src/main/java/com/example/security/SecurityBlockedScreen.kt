@@ -66,22 +66,14 @@ fun SecurityBlockedScreen(
             modifier = Modifier
                 .fillMaxWidth()
                 .widthIn(max = 420.dp)
-                .clip(RoundedCornerShape(24.dp))
-                .background(
-                    Brush.verticalGradient(
-                        colors = if (isDark) {
-                            listOf(Color(0xFF15151C), Color(0xFF0C0C10))
-                        } else {
-                            listOf(Color.White, Color(0xFFF6F4FA))
-                        },
-                    ),
-                )
+                .clip(RoundedCornerShape(28.dp))
+                .background(MaterialTheme.colorScheme.surfaceContainerLow)
                 .border(
                     width = 1.dp,
-                    color = errorColor.copy(alpha = 0.28f),
-                    shape = RoundedCornerShape(24.dp),
+                    color = errorColor.copy(alpha = 0.24f),
+                    shape = RoundedCornerShape(28.dp),
                 )
-                .padding(horizontal = 22.dp, vertical = 26.dp)
+                .padding(horizontal = 24.dp, vertical = 28.dp)
                 .testTag("security_blocked_screen"),
         ) {
             Box(
@@ -130,18 +122,9 @@ fun SecurityBlockedScreen(
                         horizontalArrangement = Arrangement.spacedBy(10.dp),
                         modifier = Modifier
                             .fillMaxWidth()
-                            .clip(RoundedCornerShape(14.dp))
-                            .background(
-                                if (isDark) Color.White.copy(alpha = 0.05f)
-                                else Color.Black.copy(alpha = 0.035f),
-                            )
-                            .border(
-                                width = 0.75.dp,
-                                color = if (isDark) Color.White.copy(alpha = 0.08f)
-                                else Color.Black.copy(alpha = 0.06f),
-                                shape = RoundedCornerShape(14.dp),
-                            )
-                            .padding(horizontal = 12.dp, vertical = 10.dp),
+                            .clip(RoundedCornerShape(18.dp))
+                            .background(MaterialTheme.colorScheme.surfaceContainerHigh)
+                            .padding(horizontal = 14.dp, vertical = 12.dp),
                     ) {
                         Icon(
                             imageVector = Icons.Rounded.WarningAmber,
@@ -171,10 +154,10 @@ fun SecurityBlockedScreen(
 
             Button(
                 onClick = onRecheck,
-                shape = RoundedCornerShape(14.dp),
+                shape = CircleShape,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(48.dp)
+                    .height(50.dp)
                     .testTag("security_recheck_button"),
             ) {
                 Icon(
@@ -186,14 +169,14 @@ fun SecurityBlockedScreen(
                 Text("Periksa Ulang")
             }
 
-            Spacer(modifier = Modifier.height(8.dp))
+            Spacer(modifier = Modifier.height(10.dp))
 
             OutlinedButton(
                 onClick = onExit,
-                shape = RoundedCornerShape(14.dp),
+                shape = CircleShape,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(48.dp)
+                    .height(50.dp)
                     .testTag("security_exit_button"),
             ) {
                 Text("Tutup Aplikasi")

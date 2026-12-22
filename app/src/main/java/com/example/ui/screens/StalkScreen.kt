@@ -78,7 +78,6 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilledTonalIconButton
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -88,7 +87,6 @@ import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -134,6 +132,10 @@ import com.example.data.remote.SkinItem
 import com.example.data.remote.StalkResponse
 import com.example.ui.StalkUiState
 import com.example.ui.components.CompactSkinViewToggle
+import com.example.ui.components.PixelBentoStatTile
+import com.example.ui.components.PixelIconBadge
+import com.example.ui.components.PixelProgressTrack
+import com.example.ui.components.PixelSectionLabel
 import com.example.ui.components.PlayerAvatar
 import com.example.ui.components.SectionHeader
 import com.example.ui.components.SkinCategoryCarouselSection
@@ -144,6 +146,7 @@ import com.example.ui.components.formatDurationMs
 import com.example.ui.components.framedCardSurface
 import com.example.ui.components.groupSkinsBySeries
 import com.example.ui.components.groupSkinsByTier
+import com.example.ui.components.pixelGroupItemShape
 import com.example.ui.components.regionFlagEmoji
 import com.example.ui.poster.PosterGeneratorDialog
 import com.example.ui.theme.TierDeluxeColor
@@ -325,7 +328,7 @@ fun StalkScreen(
                             )
                             OutlinedButton(
                                 onClick = onGoToSearch,
-                                shape = RoundedCornerShape(16.dp),
+                                shape = CircleShape,
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .height(48.dp),
@@ -485,11 +488,11 @@ private fun HomeWelcomeSection(
                 .fillMaxWidth()
                 .padding(horizontal = 20.dp)
                 .height(256.dp)
-                .clip(RoundedCornerShape(26.dp))
+                .clip(RoundedCornerShape(28.dp))
                 .border(
                     width = 1.dp,
-                    color = MaterialTheme.colorScheme.outlineVariant,
-                    shape = RoundedCornerShape(26.dp),
+                    color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f),
+                    shape = RoundedCornerShape(28.dp),
                 ),
         ) {
             HorizontalPager(
@@ -597,7 +600,7 @@ private fun HomeWelcomeSection(
                 ) {
                     Button(
                         onClick = onGoToSearch,
-                        shape = RoundedCornerShape(14.dp),
+                        shape = CircleShape,
                         modifier = Modifier
                             .weight(1f)
                             .height(48.dp)
@@ -612,7 +615,7 @@ private fun HomeWelcomeSection(
                         Text(stringResource(R.string.home_action_search), maxLines = 1)
                     }
                     Surface(
-                        shape = RoundedCornerShape(14.dp),
+                        shape = CircleShape,
                         color = Color.White.copy(alpha = 0.16f),
                         modifier = Modifier
                             .weight(1f)
@@ -620,9 +623,9 @@ private fun HomeWelcomeSection(
                             .border(
                                 width = 0.75.dp,
                                 color = Color.White.copy(alpha = 0.24f),
-                                shape = RoundedCornerShape(14.dp),
+                                shape = CircleShape,
                             )
-                            .clip(RoundedCornerShape(14.dp))
+                            .clip(CircleShape)
                             .clickable(onClick = onToggleQuickStalk)
                             .testTag("home_cta_stalk"),
                     ) {
@@ -655,7 +658,7 @@ private fun HomeWelcomeSection(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 20.dp)
-                    .framedCardSurface(cornerRadius = 20.dp),
+                    .framedCardSurface(cornerRadius = 24.dp),
             ) {
                 Column(
                     modifier = Modifier.padding(16.dp),
@@ -686,10 +689,12 @@ private fun HomeWelcomeSection(
                                     }
                                 }
                             },
-                            shape = RoundedCornerShape(14.dp),
+                            shape = CircleShape,
                             colors = OutlinedTextFieldDefaults.colors(
-                                focusedBorderColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.7f),
-                                unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant,
+                                focusedBorderColor = MaterialTheme.colorScheme.primary,
+                                unfocusedBorderColor = Color.Transparent,
+                                focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                                unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
                             ),
                             modifier = Modifier
                                 .weight(1.5f)
@@ -706,10 +711,12 @@ private fun HomeWelcomeSection(
                                 imeAction = ImeAction.Search,
                             ),
                             keyboardActions = KeyboardActions(onSearch = { onSubmitLookup() }),
-                            shape = RoundedCornerShape(14.dp),
+                            shape = CircleShape,
                             colors = OutlinedTextFieldDefaults.colors(
-                                focusedBorderColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.7f),
-                                unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant,
+                                focusedBorderColor = MaterialTheme.colorScheme.primary,
+                                unfocusedBorderColor = Color.Transparent,
+                                focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                                unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
                             ),
                             modifier = Modifier
                                 .weight(1f)
@@ -725,7 +732,7 @@ private fun HomeWelcomeSection(
                     }
                     Button(
                         onClick = onSubmitLookup,
-                        shape = RoundedCornerShape(14.dp),
+                        shape = CircleShape,
                         modifier = Modifier
                             .fillMaxWidth()
                             .height(48.dp)
@@ -737,40 +744,43 @@ private fun HomeWelcomeSection(
             }
         }
 
-        // Single calm unified metrics strip (hairline separated)
+        // GoPix Bento Metrics Row (zero hairline dividers)
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 20.dp)
-                .framedCardSurface(cornerRadius = 20.dp)
-                .padding(vertical = 14.dp),
-            verticalAlignment = Alignment.CenterVertically,
+                .padding(horizontal = 20.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            HomeUnifiedMetric(
+            PixelBentoStatTile(
                 label = "Riwayat",
                 value = formatCount(recentHistory.size),
+                icon = Icons.Rounded.History,
+                containerColor = MaterialTheme.colorScheme.primaryContainer,
+                contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                badgeContainerColor = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.14f),
+                badgeContentColor = MaterialTheme.colorScheme.onPrimaryContainer,
                 onClick = onViewAllHistory,
                 modifier = Modifier.weight(1f),
             )
-            VerticalDivider(
-                modifier = Modifier.height(30.dp),
-                thickness = 0.75.dp,
-                color = MaterialTheme.colorScheme.outlineVariant,
-            )
-            HomeUnifiedMetric(
+            PixelBentoStatTile(
                 label = "Favorit",
                 value = formatCount(favoriteEntries.size),
+                icon = Icons.Rounded.Favorite,
+                containerColor = MaterialTheme.colorScheme.secondaryContainer,
+                contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                badgeContainerColor = MaterialTheme.colorScheme.onSecondaryContainer.copy(alpha = 0.14f),
+                badgeContentColor = MaterialTheme.colorScheme.onSecondaryContainer,
                 onClick = onOpenStats,
                 modifier = Modifier.weight(1f),
             )
-            VerticalDivider(
-                modifier = Modifier.height(30.dp),
-                thickness = 0.75.dp,
-                color = MaterialTheme.colorScheme.outlineVariant,
-            )
-            HomeUnifiedMetric(
-                label = "Total Skin",
+            PixelBentoStatTile(
+                label = "Skin",
                 value = formatCompactCount(totalSkinsLogged),
+                icon = Icons.Rounded.Style,
+                containerColor = MaterialTheme.colorScheme.tertiaryContainer,
+                contentColor = MaterialTheme.colorScheme.onTertiaryContainer,
+                badgeContainerColor = MaterialTheme.colorScheme.onTertiaryContainer.copy(alpha = 0.14f),
+                badgeContentColor = MaterialTheme.colorScheme.onTertiaryContainer,
                 onClick = onViewAllHistory,
                 modifier = Modifier.weight(1f),
             )
@@ -878,61 +888,56 @@ private fun HomeWelcomeSection(
                         )
                     }
                 }
+                val shownQueries = recentSearchQueries.take(5)
                 Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .framedCardSurface(cornerRadius = 20.dp),
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalArrangement = Arrangement.spacedBy(2.5.dp),
                 ) {
-                    recentSearchQueries.take(5).forEachIndexed { index, query ->
-                        Row(
+                    shownQueries.forEachIndexed { index, query ->
+                        val shape = pixelGroupItemShape(index, shownQueries.size)
+                        Surface(
+                            shape = shape,
+                            color = MaterialTheme.colorScheme.surfaceContainerLow,
                             modifier = Modifier
                                 .fillMaxWidth()
+                                .clip(shape)
                                 .clickable { onSearchQueryChipClick(query) }
-                                .padding(start = 14.dp, end = 4.dp, top = 4.dp, bottom = 4.dp)
                                 .testTag("home_query_${query.lowercase().replace(' ', '_')}"),
-                            verticalAlignment = Alignment.CenterVertically,
                         ) {
-                            Box(
+                            Row(
                                 modifier = Modifier
-                                    .size(34.dp)
-                                    .clip(RoundedCornerShape(10.dp))
-                                    .background(MaterialTheme.colorScheme.surfaceContainerHigh),
-                                contentAlignment = Alignment.Center,
+                                    .fillMaxWidth()
+                                    .padding(start = 14.dp, end = 6.dp, top = 8.dp, bottom = 8.dp),
+                                verticalAlignment = Alignment.CenterVertically,
                             ) {
-                                Icon(
-                                    imageVector = Icons.Rounded.Search,
-                                    contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    modifier = Modifier.size(16.dp),
+                                PixelIconBadge(
+                                    icon = Icons.Rounded.Search,
+                                    containerColor = MaterialTheme.colorScheme.secondaryContainer,
+                                    contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                                    size = 38.dp,
+                                    iconSize = 18.dp,
                                 )
-                            }
-                            Spacer(modifier = Modifier.width(12.dp))
-                            Text(
-                                text = query,
-                                style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Medium),
-                                color = MaterialTheme.colorScheme.onSurface,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                                modifier = Modifier.weight(1f),
-                            )
-                            IconButton(
-                                onClick = { onRemoveSearchQuery(query) },
-                                modifier = Modifier.testTag("home_query_remove_${query.lowercase().replace(' ', '_')}"),
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Rounded.Clear,
-                                    contentDescription = "Hapus $query",
-                                    tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.65f),
-                                    modifier = Modifier.size(18.dp),
+                                Spacer(modifier = Modifier.width(12.dp))
+                                Text(
+                                    text = query,
+                                    style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
+                                    color = MaterialTheme.colorScheme.onSurface,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                    modifier = Modifier.weight(1f),
                                 )
+                                IconButton(
+                                    onClick = { onRemoveSearchQuery(query) },
+                                    modifier = Modifier.testTag("home_query_remove_${query.lowercase().replace(' ', '_')}"),
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Rounded.Clear,
+                                        contentDescription = "Hapus $query",
+                                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        modifier = Modifier.size(18.dp),
+                                    )
+                                }
                             }
-                        }
-                        if (index < recentSearchQueries.take(5).lastIndex) {
-                            HorizontalDivider(
-                                modifier = Modifier.padding(start = 60.dp, end = 16.dp),
-                                thickness = 0.75.dp,
-                                color = MaterialTheme.colorScheme.outlineVariant,
-                            )
                         }
                     }
                 }
@@ -986,60 +991,52 @@ private fun HomeWelcomeSection(
             }
         }
 
-        // Minimalist grouped Quick Actions list (replaces noisy 2x2 boxes + tips clutter)
+        // GoPix Connected Quick Actions Stack (zero dividers, colorful circular badges)
         Column(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(horizontal = 20.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            Text(
-                text = "Akses Cepat",
-                style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
+            PixelSectionLabel("Akses Cepat")
             Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .framedCardSurface(cornerRadius = 20.dp),
+                modifier = Modifier.fillMaxWidth(),
+                verticalArrangement = Arrangement.spacedBy(2.5.dp),
             ) {
                 HomeQuickActionRow(
                     icon = Icons.Rounded.Search,
                     title = "Cari Nickname",
                     subtitle = "Tanpa perlu Zone ID",
+                    shape = pixelGroupItemShape(0, 4),
+                    iconContainerColor = MaterialTheme.colorScheme.primaryContainer,
+                    iconTint = MaterialTheme.colorScheme.onPrimaryContainer,
                     onClick = onGoToSearch,
-                )
-                HorizontalDivider(
-                    modifier = Modifier.padding(start = 62.dp, end = 16.dp),
-                    thickness = 0.75.dp,
-                    color = MaterialTheme.colorScheme.outlineVariant,
                 )
                 HomeQuickActionRow(
                     icon = Icons.Rounded.Tag,
                     title = "Cek ID + Zone",
                     subtitle = "Pindai profil secara langsung",
+                    shape = pixelGroupItemShape(1, 4),
+                    iconContainerColor = MaterialTheme.colorScheme.secondaryContainer,
+                    iconTint = MaterialTheme.colorScheme.onSecondaryContainer,
                     onClick = onToggleQuickStalk,
-                )
-                HorizontalDivider(
-                    modifier = Modifier.padding(start = 62.dp, end = 16.dp),
-                    thickness = 0.75.dp,
-                    color = MaterialTheme.colorScheme.outlineVariant,
                 )
                 HomeQuickActionRow(
                     icon = Icons.Rounded.BarChart,
                     title = "Statistik Favorit",
                     subtitle = "Ringkasan koleksi akun favorit",
+                    shape = pixelGroupItemShape(2, 4),
+                    iconContainerColor = MaterialTheme.colorScheme.tertiaryContainer,
+                    iconTint = MaterialTheme.colorScheme.onTertiaryContainer,
                     onClick = onOpenStats,
-                )
-                HorizontalDivider(
-                    modifier = Modifier.padding(start = 62.dp, end = 16.dp),
-                    thickness = 0.75.dp,
-                    color = MaterialTheme.colorScheme.outlineVariant,
                 )
                 HomeQuickActionRow(
                     icon = Icons.Rounded.History,
                     title = "Riwayat Lokal",
                     subtitle = "${recentHistory.size} akun tersimpan",
+                    shape = pixelGroupItemShape(3, 4),
+                    iconContainerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+                    iconTint = MaterialTheme.colorScheme.onSurface,
                     onClick = onViewAllHistory,
                 )
             }
@@ -1142,52 +1139,62 @@ private fun HomeQuickActionRow(
     icon: ImageVector,
     title: String,
     subtitle: String,
+    shape: androidx.compose.ui.graphics.Shape,
+    iconContainerColor: Color,
+    iconTint: Color,
     onClick: () -> Unit,
 ) {
-    Row(
+    Surface(
+        shape = shape,
+        color = MaterialTheme.colorScheme.surfaceContainerLow,
         modifier = Modifier
             .fillMaxWidth()
-            .clickable(onClick = onClick)
-            .padding(horizontal = 16.dp, vertical = 14.dp),
-        verticalAlignment = Alignment.CenterVertically,
+            .clip(shape)
+            .clickable(onClick = onClick),
     ) {
-        Box(
+        Row(
             modifier = Modifier
-                .size(34.dp)
-                .clip(RoundedCornerShape(10.dp))
-                .background(MaterialTheme.colorScheme.surfaceContainerHigh),
-            contentAlignment = Alignment.Center,
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 14.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(14.dp),
         ) {
-            Icon(
-                imageVector = icon,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.onSurface,
-                modifier = Modifier.size(18.dp),
+            PixelIconBadge(
+                icon = icon,
+                containerColor = iconContainerColor,
+                contentColor = iconTint,
             )
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = title,
+                    style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
+                    color = MaterialTheme.colorScheme.onSurface,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                Text(
+                    text = subtitle,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+            Box(
+                modifier = Modifier
+                    .size(28.dp)
+                    .clip(CircleShape)
+                    .background(MaterialTheme.colorScheme.surfaceContainerHigh),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(
+                    imageVector = Icons.Rounded.ChevronRight,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.size(16.dp),
+                )
+            }
         }
-        Spacer(modifier = Modifier.width(12.dp))
-        Column(modifier = Modifier.weight(1f)) {
-            Text(
-                text = title,
-                style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Medium),
-                color = MaterialTheme.colorScheme.onSurface,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-            Text(
-                text = subtitle,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-        }
-        Icon(
-            imageVector = Icons.Rounded.ChevronRight,
-            contentDescription = null,
-            tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f),
-            modifier = Modifier.size(18.dp),
-        )
     }
 }
 
@@ -1271,43 +1278,41 @@ private fun ErrorStatusCard(
     onRetry: () -> Unit,
 ) {
     Surface(
-        shape = RoundedCornerShape(24.dp),
-        color = MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.28f),
-        modifier = Modifier
-            .fillMaxWidth()
-            .border(
-                width = 1.dp,
-                color = MaterialTheme.colorScheme.error.copy(alpha = 0.45f),
-                shape = RoundedCornerShape(24.dp),
-            ),
+        shape = RoundedCornerShape(28.dp),
+        color = MaterialTheme.colorScheme.errorContainer,
+        modifier = Modifier.fillMaxWidth(),
     ) {
         Column(
             modifier = Modifier.padding(20.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(
-                    imageVector = Icons.Rounded.ErrorOutline,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.error,
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                PixelIconBadge(
+                    icon = Icons.Rounded.ErrorOutline,
+                    containerColor = MaterialTheme.colorScheme.error,
+                    contentColor = MaterialTheme.colorScheme.onError,
+                    size = 42.dp,
                 )
-                Spacer(modifier = Modifier.width(8.dp))
                 Text(
                     text = "Gagal Memuat $userId ($zone)",
-                    style = MaterialTheme.typography.titleMedium,
-                    color = MaterialTheme.colorScheme.onSurface,
+                    style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                    color = MaterialTheme.colorScheme.onErrorContainer,
                 )
             }
             Text(
                 text = message,
                 style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                color = MaterialTheme.colorScheme.onErrorContainer.copy(alpha = 0.86f),
             )
-            OutlinedButton(
+            Button(
                 onClick = onRetry,
-                shape = RoundedCornerShape(14.dp),
-                colors = ButtonDefaults.outlinedButtonColors(
-                    contentColor = MaterialTheme.colorScheme.error,
+                shape = CircleShape,
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = MaterialTheme.colorScheme.error,
+                    contentColor = MaterialTheme.colorScheme.onError,
                 ),
                 modifier = Modifier
                     .height(48.dp)
@@ -1315,7 +1320,10 @@ private fun ErrorStatusCard(
             ) {
                 Icon(Icons.Rounded.Refresh, contentDescription = null, modifier = Modifier.size(18.dp))
                 Spacer(modifier = Modifier.width(6.dp))
-                Text(text = stringResource(R.string.btn_retry))
+                Text(
+                    text = stringResource(R.string.btn_retry),
+                    style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold),
+                )
             }
         }
     }
@@ -1367,61 +1375,55 @@ private fun ProfileShowcaseContent(
             onShowToast = onShowToast,
         )
 
-        // Official Collector Tier Card
+        // Official Collector Tier Card (GoPix expressive tonal card)
         response.collector?.takeIf { !it.name.isNullOrBlank() || it.points > 0 }?.let { collector ->
-            Box(
+            Surface(
+                shape = RoundedCornerShape(28.dp),
+                color = MaterialTheme.colorScheme.secondaryContainer,
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 20.dp)
-                    .framedCardSurface(cornerRadius = 20.dp)
                     .testTag("profile_collector_card"),
             ) {
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(14.dp),
+                        .padding(16.dp),
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    horizontalArrangement = Arrangement.spacedBy(14.dp),
                 ) {
-                    Box(
-                        modifier = Modifier
-                            .size(42.dp)
-                            .clip(RoundedCornerShape(12.dp))
-                            .background(MaterialTheme.colorScheme.surfaceContainerHigh),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        Icon(
-                            imageVector = Icons.Rounded.MilitaryTech,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.onSurface,
-                            modifier = Modifier.size(22.dp),
-                        )
-                    }
+                    PixelIconBadge(
+                        icon = Icons.Rounded.MilitaryTech,
+                        containerColor = MaterialTheme.colorScheme.onSecondaryContainer.copy(alpha = 0.14f),
+                        contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                        size = 46.dp,
+                        iconSize = 24.dp,
+                    )
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
                             text = collector.name?.takeIf { it.isNotBlank() } ?: "Kolektor",
                             style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
-                            color = MaterialTheme.colorScheme.onSurface,
+                            color = MaterialTheme.colorScheme.onSecondaryContainer,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                         )
                         Text(
                             text = "Level ${collector.level} • ${formatCount(collector.points)} poin koleksi",
                             style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            color = MaterialTheme.colorScheme.onSecondaryContainer.copy(alpha = 0.80f),
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                         )
                     }
                     Surface(
-                        shape = RoundedCornerShape(10.dp),
-                        color = MaterialTheme.colorScheme.primaryContainer,
+                        shape = CircleShape,
+                        color = MaterialTheme.colorScheme.onSecondaryContainer,
                     ) {
                         Text(
                             text = "Lv.${collector.level}",
                             style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
-                            color = MaterialTheme.colorScheme.onPrimaryContainer,
-                            modifier = Modifier.padding(horizontal = 9.dp, vertical = 5.dp),
+                            color = MaterialTheme.colorScheme.secondaryContainer,
+                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
                         )
                     }
                 }
@@ -1433,11 +1435,11 @@ private fun ProfileShowcaseContent(
             Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
                 Button(
                     onClick = { showPosterDialog = true },
-                    shape = RoundedCornerShape(14.dp),
+                    shape = CircleShape,
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(horizontal = 20.dp)
-                        .height(48.dp)
+                        .height(50.dp)
                         .testTag("profile_generate_poster_button"),
                 ) {
                     Icon(
@@ -1481,8 +1483,8 @@ private fun ProfileShowcaseContent(
                         )
                         FilledTonalButton(
                             onClick = onViewAllSkins,
-                            shape = RoundedCornerShape(12.dp),
-                            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 0.dp),
+                            shape = CircleShape,
+                            contentPadding = PaddingValues(horizontal = 14.dp, vertical = 0.dp),
                             modifier = Modifier
                                 .height(48.dp)
                                 .testTag("home_view_all_skins_button"),
@@ -1520,109 +1522,99 @@ private fun ProfileShowcaseContent(
             }
         }
 
-        // Expanded 2x2 Payload Stats Grid + Social Metrics + Koleksi Tiers
+        // GoPix Expressive Bento Payload Stats Grid + Social Pills (zero hairline dividers)
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 20.dp)
-                .framedCardSurface(cornerRadius = 20.dp),
+                .padding(horizontal = 20.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(vertical = 14.dp),
-                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                QuickStatCell(
+                PixelBentoStatTile(
                     label = "Rank Saat Ini",
                     value = profile.rank ?: "-",
-                    sub = when {
+                    subtitle = when {
                         profile.stars > 0 -> "★ ${profile.stars}"
                         profile.rankPoints > 0 -> "${profile.rankPoints} pts"
                         else -> profile.rankTier ?: "-"
                     },
+                    icon = Icons.Rounded.Star,
+                    containerColor = MaterialTheme.colorScheme.primaryContainer,
+                    contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                    badgeContainerColor = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.14f),
+                    badgeContentColor = MaterialTheme.colorScheme.onPrimaryContainer,
                     modifier = Modifier.weight(1f),
                 )
-                VerticalDivider(
-                    modifier = Modifier.height(36.dp),
-                    thickness = 0.75.dp,
-                    color = MaterialTheme.colorScheme.outlineVariant,
-                )
-                QuickStatCell(
+                PixelBentoStatTile(
                     label = "Rank Tertinggi",
                     value = profile.highestRank ?: "-",
-                    sub = if (profile.highestStars > 0) "★ ${profile.highestStars}" else "-",
+                    subtitle = if (profile.highestStars > 0) "★ ${profile.highestStars}" else "-",
+                    icon = Icons.Rounded.MilitaryTech,
+                    containerColor = MaterialTheme.colorScheme.secondaryContainer,
+                    contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                    badgeContainerColor = MaterialTheme.colorScheme.onSecondaryContainer.copy(alpha = 0.14f),
+                    badgeContentColor = MaterialTheme.colorScheme.onSecondaryContainer,
                     modifier = Modifier.weight(1f),
                 )
             }
-            HorizontalDivider(
-                modifier = Modifier.padding(horizontal = 16.dp),
-                thickness = 0.75.dp,
-                color = MaterialTheme.colorScheme.outlineVariant,
-            )
             Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(vertical = 14.dp),
-                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                QuickStatCell(
+                PixelBentoStatTile(
                     label = "Total Skin",
                     value = formatCount(profile.skinsTotal),
-                    sub = "${profile.heroes} Hero",
+                    subtitle = "${profile.heroes} Hero",
+                    icon = Icons.Rounded.Style,
+                    containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+                    contentColor = MaterialTheme.colorScheme.onSurface,
+                    badgeContainerColor = MaterialTheme.colorScheme.tertiaryContainer,
+                    badgeContentColor = MaterialTheme.colorScheme.onTertiaryContainer,
                     modifier = Modifier.weight(1f),
                 )
-                VerticalDivider(
-                    modifier = Modifier.height(36.dp),
-                    thickness = 0.75.dp,
-                    color = MaterialTheme.colorScheme.outlineVariant,
-                )
-                QuickStatCell(
+                PixelBentoStatTile(
                     label = "Total Match",
                     value = formatCompactCount(profile.matches),
-                    sub = "${formatCompactCount(profile.likes)} Likes",
+                    subtitle = "${formatCompactCount(profile.likes)} Likes",
+                    icon = Icons.Rounded.SportsEsports,
+                    containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+                    contentColor = MaterialTheme.colorScheme.onSurface,
+                    badgeContainerColor = MaterialTheme.colorScheme.primaryContainer,
+                    badgeContentColor = MaterialTheme.colorScheme.onPrimaryContainer,
                     modifier = Modifier.weight(1f),
                 )
             }
 
             if (profile.followers > 0 || profile.following > 0 || profile.battleLikes > 0) {
-                HorizontalDivider(
-                    modifier = Modifier.padding(horizontal = 16.dp),
-                    thickness = 0.75.dp,
-                    color = MaterialTheme.colorScheme.outlineVariant,
-                )
                 Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(vertical = 12.dp),
-                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    QuickStatCell(
+                    PixelBentoStatTile(
                         label = "Pengikut",
                         value = formatCompactCount(profile.followers),
-                        sub = "Followers",
+                        subtitle = "Followers",
+                        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                        cornerRadius = 22.dp,
                         modifier = Modifier.weight(1f),
                     )
-                    VerticalDivider(
-                        modifier = Modifier.height(30.dp),
-                        thickness = 0.75.dp,
-                        color = MaterialTheme.colorScheme.outlineVariant,
-                    )
-                    QuickStatCell(
+                    PixelBentoStatTile(
                         label = "Mengikuti",
                         value = formatCompactCount(profile.following),
-                        sub = "Following",
+                        subtitle = "Following",
+                        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                        cornerRadius = 22.dp,
                         modifier = Modifier.weight(1f),
                     )
-                    VerticalDivider(
-                        modifier = Modifier.height(30.dp),
-                        thickness = 0.75.dp,
-                        color = MaterialTheme.colorScheme.outlineVariant,
-                    )
-                    QuickStatCell(
+                    PixelBentoStatTile(
                         label = "Battle Likes",
                         value = formatCompactCount(profile.battleLikes),
-                        sub = "Profil ${formatCompactCount(profile.likes)}",
+                        subtitle = "Profil ${formatCompactCount(profile.likes)}",
+                        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                        cornerRadius = 22.dp,
                         modifier = Modifier.weight(1f),
                     )
                 }
@@ -1652,27 +1644,22 @@ private fun ProfileShowcaseContent(
                     tierBadges.forEach { (label, count, accent) ->
                         Surface(
                             shape = CircleShape,
-                            color = MaterialTheme.colorScheme.surfaceContainerLow,
-                            modifier = Modifier.border(
-                                width = 0.85.dp,
-                                color = accent.copy(alpha = 0.48f),
-                                shape = CircleShape,
-                            ),
+                            color = accent.copy(alpha = 0.16f),
                         ) {
                             Row(
-                                modifier = Modifier.padding(horizontal = 11.dp, vertical = 6.dp),
+                                modifier = Modifier.padding(horizontal = 13.dp, vertical = 7.dp),
                                 verticalAlignment = Alignment.CenterVertically,
                                 horizontalArrangement = Arrangement.spacedBy(6.dp),
                             ) {
                                 Box(
                                     modifier = Modifier
-                                        .size(7.dp)
+                                        .size(8.dp)
                                         .clip(CircleShape)
                                         .background(accent),
                                 )
                                 Text(
                                     text = "$label $count",
-                                    style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.SemiBold),
+                                    style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
                                     color = MaterialTheme.colorScheme.onSurface,
                                 )
                             }
@@ -1682,90 +1669,64 @@ private fun ProfileShowcaseContent(
             }
         }
 
-        // Identity Details Card
-        Column(
-            modifier = Modifier.padding(horizontal = 20.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
-        ) {
-            SectionHeader(title = stringResource(R.string.section_identity))
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .framedCardSurface(cornerRadius = 20.dp),
+        // GoPix Connected Identity Details Stack (zero dividers)
+        val identityRows = buildList {
+            if (!profile.highestRank.isNullOrBlank()) {
+                val highestLabel = if (profile.highestStars > 0) {
+                    "${profile.highestRank} (★ ${profile.highestStars})"
+                } else {
+                    profile.highestRank
+                }
+                add(Triple(Icons.Rounded.Star, "Rank Tertinggi", highestLabel) to true)
+            }
+            if (!profile.title.isNullOrBlank()) {
+                add(Triple(Icons.Rounded.MilitaryTech, "Gelar / Title", profile.title) to false)
+            }
+            if (!profile.squad.isNullOrBlank()) {
+                add(Triple(Icons.Rounded.Groups, "Squad", profile.squad) to false)
+            }
+            if (!profile.lane.isNullOrBlank()) {
+                add(Triple(Icons.Rounded.Shield, "Lane Favorit", profile.lane) to false)
+            }
+            if (!profile.gender.isNullOrBlank()) {
+                add(Triple(Icons.Rounded.Person, "Gender", profile.gender) to false)
+            }
+            if (!profile.location.isNullOrBlank()) {
+                add(Triple(Icons.Rounded.LocationOn, "Lokasi", profile.location) to false)
+            }
+            val seasonVal = profile.seasonRanked?.takeIf { it.isNotBlank() }
+                ?: profile.season?.takeIf { it.isNotBlank() }
+            if (seasonVal != null) {
+                add(Triple(Icons.Rounded.Schedule, "Season Ranked", seasonVal) to false)
+            }
+            if (!profile.avatarSource.isNullOrBlank()) {
+                add(Triple(Icons.Rounded.SportsEsports, "Sumber Avatar", profile.avatarSource) to false)
+            }
+        }
+        if (identityRows.isNotEmpty()) {
+            Column(
+                modifier = Modifier.padding(horizontal = 20.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                Column(
-                    modifier = Modifier.padding(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(12.dp),
-                ) {
-                    if (!profile.highestRank.isNullOrBlank()) {
-                        val highestLabel = if (profile.highestStars > 0) {
-                            "${profile.highestRank} (★ ${profile.highestStars})"
-                        } else {
-                            profile.highestRank
-                        }
+                PixelSectionLabel(stringResource(R.string.section_identity))
+                Column(verticalArrangement = Arrangement.spacedBy(2.5.dp)) {
+                    identityRows.forEachIndexed { index, (triple, highlight) ->
                         IdentityRow(
-                            icon = Icons.Rounded.Star,
-                            label = "Rank Tertinggi",
-                            value = highestLabel,
-                            highlight = true,
-                        )
-                    }
-                    if (!profile.title.isNullOrBlank()) {
-                        IdentityRow(
-                            icon = Icons.Rounded.MilitaryTech,
-                            label = "Gelar / Title",
-                            value = profile.title,
-                        )
-                    }
-                    if (!profile.squad.isNullOrBlank()) {
-                        IdentityRow(
-                            icon = Icons.Rounded.Groups,
-                            label = "Squad",
-                            value = profile.squad,
-                        )
-                    }
-                    if (!profile.lane.isNullOrBlank()) {
-                        IdentityRow(
-                            icon = Icons.Rounded.Shield,
-                            label = "Lane Favorit",
-                            value = profile.lane,
-                        )
-                    }
-                    if (!profile.gender.isNullOrBlank()) {
-                        IdentityRow(
-                            icon = Icons.Rounded.Person,
-                            label = "Gender",
-                            value = profile.gender,
-                        )
-                    }
-                    if (!profile.location.isNullOrBlank()) {
-                        IdentityRow(
-                            icon = Icons.Rounded.LocationOn,
-                            label = "Lokasi",
-                            value = profile.location,
-                        )
-                    }
-                    val seasonVal = profile.seasonRanked?.takeIf { it.isNotBlank() }
-                        ?: profile.season?.takeIf { it.isNotBlank() }
-                    if (seasonVal != null) {
-                        IdentityRow(
-                            icon = Icons.Rounded.Schedule,
-                            label = "Season Ranked",
-                            value = seasonVal,
-                        )
-                    }
-                    if (!profile.avatarSource.isNullOrBlank()) {
-                        IdentityRow(
-                            icon = Icons.Rounded.SportsEsports,
-                            label = "Sumber Avatar",
-                            value = profile.avatarSource,
+                            icon = triple.first,
+                            label = triple.second,
+                            value = triple.third,
+                            shape = pixelGroupItemShape(index, identityRows.size),
+                            highlight = highlight,
                         )
                     }
                 }
             }
-
+        }
+        Column(
+            modifier = Modifier.padding(horizontal = 20.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
             // Skin Statistics right below Identitas Pemain
-            Spacer(modifier = Modifier.height(8.dp))
             SkinStatisticsSection(
                 response = response,
                 profile = profile,
@@ -1773,14 +1734,13 @@ private fun ProfileShowcaseContent(
                 onOpenStats = onOpenStats,
             )
 
-            Spacer(modifier = Modifier.height(6.dp))
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
             ) {
                 OutlinedButton(
                     onClick = onBackToHome,
-                    shape = RoundedCornerShape(16.dp),
+                    shape = CircleShape,
                     modifier = Modifier
                         .weight(1f)
                         .height(48.dp)
@@ -1796,7 +1756,7 @@ private fun ProfileShowcaseContent(
                 }
                 Button(
                     onClick = onGoToSearch,
-                    shape = RoundedCornerShape(16.dp),
+                    shape = CircleShape,
                     modifier = Modifier
                         .weight(1f)
                         .height(48.dp)
@@ -1850,7 +1810,7 @@ private fun SkinStatisticsSection(
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .framedCardSurface(cornerRadius = 20.dp)
+                .framedCardSurface(cornerRadius = 24.dp)
                 .testTag("home_skin_stats_card"),
         ) {
             Column(
@@ -1916,21 +1876,11 @@ private fun SkinStatisticsSection(
                                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     )
                                 }
-                                Box(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .height(6.dp)
-                                        .clip(RoundedCornerShape(3.dp))
-                                        .background(MaterialTheme.colorScheme.surfaceContainerHighest),
-                                ) {
-                                    Box(
-                                        modifier = Modifier
-                                            .fillMaxWidth(ratio)
-                                            .height(6.dp)
-                                            .clip(RoundedCornerShape(3.dp))
-                                            .background(barColor),
-                                    )
-                                }
+                                PixelProgressTrack(
+                                    progress = ratio,
+                                    color = barColor,
+                                    height = 12.dp,
+                                )
                             }
                         }
                     }
@@ -1944,7 +1894,7 @@ private fun SkinStatisticsSection(
 
                 FilledTonalButton(
                     onClick = onOpenStats,
-                    shape = RoundedCornerShape(14.dp),
+                    shape = CircleShape,
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(48.dp)
@@ -2041,44 +1991,42 @@ private fun IdentityRow(
     icon: ImageVector,
     label: String,
     value: String,
+    shape: androidx.compose.ui.graphics.Shape,
     highlight: Boolean = false,
 ) {
-    Row(
+    Surface(
+        shape = shape,
+        color = MaterialTheme.colorScheme.surfaceContainerLow,
         modifier = Modifier.fillMaxWidth(),
-        verticalAlignment = Alignment.CenterVertically,
     ) {
-        Box(
+        Row(
             modifier = Modifier
-                .size(36.dp)
-                .clip(RoundedCornerShape(10.dp))
-                .background(
-                    if (highlight) MaterialTheme.colorScheme.primaryContainer
-                    else MaterialTheme.colorScheme.surfaceContainerHigh,
-                ),
-            contentAlignment = Alignment.Center,
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 14.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(14.dp),
         ) {
-            Icon(
-                imageVector = icon,
-                contentDescription = null,
-                tint = if (highlight) MaterialTheme.colorScheme.onPrimaryContainer
-                else MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.size(18.dp),
+            PixelIconBadge(
+                icon = icon,
+                containerColor = if (highlight) MaterialTheme.colorScheme.primaryContainer
+                else MaterialTheme.colorScheme.secondaryContainer,
+                contentColor = if (highlight) MaterialTheme.colorScheme.onPrimaryContainer
+                else MaterialTheme.colorScheme.onSecondaryContainer,
             )
-        }
-        Spacer(modifier = Modifier.width(12.dp))
-        Column(modifier = Modifier.weight(1f)) {
-            Text(
-                text = label,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            Text(
-                text = value,
-                style = MaterialTheme.typography.titleSmall,
-                color = MaterialTheme.colorScheme.onSurface,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
-            )
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = label,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                Text(
+                    text = value,
+                    style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
+                    color = MaterialTheme.colorScheme.onSurface,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
         }
     }
 }

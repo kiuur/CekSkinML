@@ -84,6 +84,7 @@ class StalkViewModel(
     val zoneInput: StateFlow<String> = coordinator.zoneInput
     val inputError: StateFlow<String?> = coordinator.inputError
     val uiState: StateFlow<StalkUiState> = coordinator.uiState
+    val lastSuccessState: StateFlow<StalkUiState.Success?> = coordinator.lastSuccessState
     val loadingElapsedSeconds: StateFlow<Int> = coordinator.loadingElapsedSeconds
     val searchQuery: StateFlow<String> = coordinator.searchQuery
     val searchZoneInput: StateFlow<String> = coordinator.searchZoneInput
@@ -142,6 +143,10 @@ class StalkViewModel(
     fun goHome() = coordinator.goHome()
 
     fun returnToHomeIdle() = coordinator.returnToHomeIdle()
+
+    fun restoreActiveProfileFromMiniBar() = coordinator.restoreActiveProfileFromMiniBar()
+
+    fun refreshMiniBarProfile() = coordinator.refreshMiniBarProfile()
 
     fun searchFromHistoryChip(query: String) = coordinator.searchFromHistoryChip(query)
 

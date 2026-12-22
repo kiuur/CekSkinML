@@ -1,6 +1,5 @@
 package com.example.ui.components
 
-import android.os.Build
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.tween
@@ -9,7 +8,6 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
@@ -39,13 +37,12 @@ import androidx.compose.material.icons.rounded.Favorite
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CheckboxDefaults
-import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -54,10 +51,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.layer.GraphicsLayer
-import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalUriHandler
@@ -66,6 +60,7 @@ import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.example.ui.theme.ExpressiveMotion
 import com.example.ui.theme.TierDeluxeColor
 
 private data class StartupToastItem(
@@ -85,14 +80,10 @@ fun StartupToastOverlay(
     onDismiss: () -> Unit,
     onSnoozeFiveDays: () -> Unit,
     onShowFeedback: (String) -> Unit,
-    cursorState: LiquidCursorState,
-    backdropLayer: GraphicsLayer? = null,
-    backdropOffsetInRoot: Offset = Offset.Zero,
 ) {
     val uriHandler = LocalUriHandler.current
     val clipboard = LocalClipboardManager.current
     val primary = MaterialTheme.colorScheme.primary
-    val isDark = MaterialTheme.colorScheme.background.luminance() < 0.5f
     var hideForFiveDays by remember(visible) { mutableStateOf(false) }
 
     val items = remember(primary) {
@@ -152,7 +143,7 @@ fun StartupToastOverlay(
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .background(Color.Black.copy(alpha = 0.28f))
+                .background(Color.Black.copy(alpha = 0.44f))
                 .clickable(
                     interactionSource = remember { MutableInteractionSource() },
                     indication = null,
@@ -160,34 +151,20 @@ fun StartupToastOverlay(
                 ),
             contentAlignment = Alignment.Center,
         ) {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                UnifiedLiquidGlassOverlay(
-                    targetLayer = 1,
-                    drawCursor = true,
-                    cursorState = cursorState,
-                    backdropLayer = backdropLayer,
-                    backdropOffsetInRoot = backdropOffsetInRoot,
-                    scrimAlpha = 0.28f,
-                )
-            }
-
             AnimatedVisibility(
                 visible = visible,
-                enter = scaleIn(initialScale = 0.94f, animationSpec = tween(220)) + fadeIn(tween(180)),
-                exit = scaleOut(targetScale = 0.96f, animationSpec = tween(150)) + fadeOut(tween(140)),
-                modifier = Modifier.padding(horizontal = 28.dp),
+                enter = scaleIn(initialScale = 0.90f, animationSpec = ExpressiveMotion.spatialSpring()) + fadeIn(tween(180)),
+                exit = scaleOut(targetScale = 0.94f, animationSpec = tween(150)) + fadeOut(tween(140)),
+                modifier = Modifier.padding(horizontal = 24.dp),
             ) {
-                LiquidGlassContainer(
-                    shape = RoundedCornerShape(20.dp),
-                    cornerRadius = 20.dp,
-                    glassLayer = 1,
-                    backdropLayer = backdropLayer,
-                    backdropOffsetInRoot = backdropOffsetInRoot,
-                    blurRadius = 22.dp,
-                    elevation = 20.dp,
+                Surface(
+                    shape = RoundedCornerShape(32.dp),
+                    color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                    tonalElevation = 8.dp,
+                    shadowElevation = 16.dp,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .widthIn(max = 290.dp)
+                        .widthIn(max = 336.dp)
                         .clickable(
                             interactionSource = remember { MutableInteractionSource() },
                             indication = null,
@@ -195,99 +172,87 @@ fun StartupToastOverlay(
                         )
                         .testTag("startup_toast_dialog"),
                 ) {
-                    val glassDividerColor = if (isDark) {
-                        Color.White.copy(alpha = 0.12f)
-                    } else {
-                        MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.7f)
-                    }
-                    val glassTextPrimary = if (isDark) Color.White else MaterialTheme.colorScheme.onSurface
-                    val glassTextSecondary = if (isDark) {
-                        Color.White.copy(alpha = 0.74f)
-                    } else {
-                        MaterialTheme.colorScheme.onSurfaceVariant
-                    }
+                    val dividerColor = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f)
+                    val textPrimary = MaterialTheme.colorScheme.onSurface
+                    val textSecondary = MaterialTheme.colorScheme.onSurfaceVariant
 
-                    Column(
-                        modifier = Modifier.padding(top = 2.dp),
-                    ) {
-                        // Ultra-slim header strip with inline page dots
+                    Column(modifier = Modifier.padding(top = 8.dp)) {
+                        // Clean M3 Expressive header with pill progress indicator
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .padding(start = 14.dp, end = 2.dp),
+                                .padding(start = 18.dp, end = 8.dp),
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.SpaceBetween,
                         ) {
                             Row(
                                 verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                horizontalArrangement = Arrangement.spacedBy(10.dp),
                             ) {
                                 Text(
                                     text = "Info ${pagerState.currentPage + 1}/${items.size}",
-                                    style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Medium),
-                                    color = glassTextSecondary,
+                                    style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.SemiBold),
+                                    color = textSecondary,
                                 )
                                 Row(
-                                    horizontalArrangement = Arrangement.spacedBy(3.dp),
+                                    horizontalArrangement = Arrangement.spacedBy(4.dp),
                                     verticalAlignment = Alignment.CenterVertically,
                                 ) {
                                     repeat(items.size) { index ->
                                         val selected = pagerState.currentPage == index
                                         val width by animateDpAsState(
-                                            targetValue = if (selected) 12.dp else 4.dp,
-                                            animationSpec = tween(200),
+                                            targetValue = if (selected) 16.dp else 5.dp,
+                                            animationSpec = ExpressiveMotion.spatialSpring(),
                                             label = "toast_dot_w",
                                         )
                                         Box(
                                             modifier = Modifier
-                                                .height(3.5.dp)
+                                                .height(5.dp)
                                                 .width(width)
                                                 .clip(CircleShape)
                                                 .background(
                                                     if (selected) primary
-                                                    else glassTextSecondary.copy(alpha = 0.35f),
+                                                    else MaterialTheme.colorScheme.outlineVariant,
                                                 ),
                                         )
                                     }
                                 }
                             }
-                            IconButton(
+                            FilledTonalIconButton(
                                 onClick = confirmClose,
                                 modifier = Modifier.testTag("startup_toast_close"),
                             ) {
                                 Icon(
                                     imageVector = Icons.Rounded.Close,
                                     contentDescription = "Tutup",
-                                    tint = glassTextSecondary,
-                                    modifier = Modifier.size(16.dp),
+                                    modifier = Modifier.size(18.dp),
                                 )
                             }
                         }
 
-                        // Fixed-height pager so all 4 toast cards keep the exact same size
                         HorizontalPager(
                             state = pagerState,
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .height(106.dp),
+                                .height(132.dp),
                         ) { index ->
                             val item = items[index]
                             val hasActionButtons = item.primaryUrl != null && item.primaryLabel != null
                             Column(
                                 modifier = Modifier
                                     .fillMaxSize()
-                                    .padding(horizontal = 14.dp, vertical = 2.dp),
+                                    .padding(horizontal = 18.dp, vertical = 4.dp),
                                 verticalArrangement = if (hasActionButtons) Arrangement.SpaceBetween else Arrangement.Center,
                             ) {
-                                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                                     Row(
                                         verticalAlignment = Alignment.CenterVertically,
-                                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                        horizontalArrangement = Arrangement.spacedBy(10.dp),
                                     ) {
                                         Box(
                                             modifier = Modifier
-                                                .size(28.dp)
-                                                .clip(RoundedCornerShape(8.dp))
+                                                .size(44.dp)
+                                                .clip(CircleShape)
                                                 .background(item.accent.copy(alpha = 0.18f)),
                                             contentAlignment = Alignment.Center,
                                         ) {
@@ -295,13 +260,13 @@ fun StartupToastOverlay(
                                                 imageVector = item.icon,
                                                 contentDescription = null,
                                                 tint = item.accent,
-                                                modifier = Modifier.size(15.dp),
+                                                modifier = Modifier.size(22.dp),
                                             )
                                         }
                                         Text(
                                             text = item.title,
-                                            style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
-                                            color = glassTextPrimary,
+                                            style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                                            color = textPrimary,
                                             maxLines = 1,
                                             overflow = TextOverflow.Ellipsis,
                                         )
@@ -310,7 +275,7 @@ fun StartupToastOverlay(
                                     Text(
                                         text = item.body,
                                         style = MaterialTheme.typography.bodySmall,
-                                        color = glassTextSecondary,
+                                        color = textSecondary,
                                         maxLines = 2,
                                         overflow = TextOverflow.Ellipsis,
                                     )
@@ -319,24 +284,20 @@ fun StartupToastOverlay(
                                 if (hasActionButtons) {
                                     Row(
                                         modifier = Modifier.fillMaxWidth(),
-                                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                        horizontalArrangement = Arrangement.spacedBy(8.dp),
                                         verticalAlignment = Alignment.CenterVertically,
                                     ) {
-                                        Box(
+                                        Surface(
+                                            shape = CircleShape,
+                                            color = primary,
                                             modifier = Modifier
                                                 .weight(1f)
-                                                .minimumInteractiveComponentSize()
-                                                .clip(RoundedCornerShape(10.dp))
+                                                .height(48.dp)
+                                                .clip(CircleShape)
                                                 .clickable { runCatching { uriHandler.openUri(item.primaryUrl!!) } }
                                                 .testTag("toast_action_${item.id}"),
-                                            contentAlignment = Alignment.Center,
                                         ) {
                                             Row(
-                                                modifier = Modifier
-                                                    .fillMaxWidth()
-                                                    .height(34.dp)
-                                                    .clip(RoundedCornerShape(10.dp))
-                                                    .background(primary),
                                                 verticalAlignment = Alignment.CenterVertically,
                                                 horizontalArrangement = Arrangement.Center,
                                             ) {
@@ -344,52 +305,30 @@ fun StartupToastOverlay(
                                                     imageVector = Icons.AutoMirrored.Rounded.OpenInNew,
                                                     contentDescription = null,
                                                     tint = MaterialTheme.colorScheme.onPrimary,
-                                                    modifier = Modifier.size(13.dp),
+                                                    modifier = Modifier.size(15.dp),
                                                 )
-                                                Spacer(modifier = Modifier.width(5.dp))
+                                                Spacer(modifier = Modifier.width(6.dp))
                                                 Text(
                                                     text = item.primaryLabel!!,
-                                                    style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
+                                                    style = MaterialTheme.typography.labelLarge,
                                                     color = MaterialTheme.colorScheme.onPrimary,
                                                     maxLines = 1,
                                                 )
                                             }
                                         }
                                         if (item.copyValue != null) {
-                                            Box(
-                                                modifier = Modifier
-                                                    .minimumInteractiveComponentSize()
-                                                    .clip(RoundedCornerShape(10.dp))
-                                                    .clickable {
-                                                        clipboard.setText(AnnotatedString(item.copyValue))
-                                                        onShowFeedback("${item.copyValue} disalin")
-                                                    }
-                                                    .testTag("toast_copy_${item.id}"),
-                                                contentAlignment = Alignment.Center,
+                                            FilledTonalIconButton(
+                                                onClick = {
+                                                    clipboard.setText(AnnotatedString(item.copyValue))
+                                                    onShowFeedback("${item.copyValue} disalin")
+                                                },
+                                                modifier = Modifier.testTag("toast_copy_${item.id}"),
                                             ) {
-                                                Box(
-                                                    modifier = Modifier
-                                                        .height(34.dp)
-                                                        .width(40.dp)
-                                                        .clip(RoundedCornerShape(10.dp))
-                                                        .background(
-                                                            if (isDark) Color.White.copy(alpha = 0.08f)
-                                                            else Color.Black.copy(alpha = 0.05f),
-                                                        )
-                                                        .border(
-                                                            width = 1.dp,
-                                                            color = glassDividerColor,
-                                                            shape = RoundedCornerShape(10.dp),
-                                                        ),
-                                                    contentAlignment = Alignment.Center,
-                                                ) {
-                                                    Icon(
-                                                        imageVector = Icons.Rounded.ContentCopy,
-                                                        contentDescription = "Salin",
-                                                        tint = glassTextPrimary,
-                                                        modifier = Modifier.size(14.dp),
-                                                    )
-                                                }
+                                                Icon(
+                                                    imageVector = Icons.Rounded.ContentCopy,
+                                                    contentDescription = "Salin",
+                                                    modifier = Modifier.size(18.dp),
+                                                )
                                             }
                                         }
                                     }
@@ -397,26 +336,22 @@ fun StartupToastOverlay(
                             }
                         }
 
-                        Spacer(modifier = Modifier.height(6.dp))
+                        Spacer(modifier = Modifier.height(10.dp))
 
-                        HorizontalDivider(
-                            modifier = Modifier.padding(horizontal = 14.dp),
-                            thickness = 0.75.dp,
-                            color = glassDividerColor,
-                        )
-
-                        // Thin footer: single 5-day checkbox + Tutup
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .padding(start = 4.dp, end = 6.dp),
+                                .padding(horizontal = 12.dp, vertical = 10.dp)
+                                .clip(CircleShape)
+                                .background(MaterialTheme.colorScheme.surfaceContainerLow)
+                                .padding(start = 6.dp, end = 6.dp, top = 2.dp, bottom = 2.dp),
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.SpaceBetween,
                         ) {
                             Row(
                                 modifier = Modifier
                                     .weight(1f)
-                                    .clip(RoundedCornerShape(8.dp))
+                                    .clip(CircleShape)
                                     .clickable { hideForFiveDays = !hideForFiveDays }
                                     .testTag("toast_snooze_5d_toggle"),
                                 verticalAlignment = Alignment.CenterVertically,
@@ -424,29 +359,28 @@ fun StartupToastOverlay(
                                 Checkbox(
                                     checked = hideForFiveDays,
                                     onCheckedChange = { hideForFiveDays = it },
-                                    colors = CheckboxDefaults.colors(
-                                        checkedColor = primary,
-                                        uncheckedColor = glassTextSecondary.copy(alpha = 0.75f),
-                                    ),
+                                    colors = CheckboxDefaults.colors(checkedColor = primary),
                                 )
                                 Text(
                                     text = "Sembunyikan 5 hari",
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = glassTextSecondary,
+                                    style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Medium),
+                                    color = textSecondary,
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis,
                                 )
                             }
 
-                            TextButton(
+                            androidx.compose.material3.FilledTonalButton(
                                 onClick = confirmClose,
-                                contentPadding = PaddingValues(horizontal = 10.dp, vertical = 0.dp),
-                                modifier = Modifier.testTag("toast_done_button"),
+                                shape = CircleShape,
+                                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 0.dp),
+                                modifier = Modifier
+                                    .height(40.dp)
+                                    .testTag("toast_done_button"),
                             ) {
                                 Text(
                                     text = if (hideForFiveDays) "Simpan" else "Tutup",
-                                    style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
-                                    color = primary,
+                                    style = MaterialTheme.typography.labelLarge,
                                 )
                             }
                         }

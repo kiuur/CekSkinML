@@ -2,12 +2,12 @@ package com.example.ui.theme
 
 import androidx.compose.ui.graphics.Color
 
-// ArchiveTune default & preset accents
-val CrimsonPrimary = Color(0xFFED5564)
-val IndigoPrimary = Color(0xFF6366F1)
-val CyanPrimary = Color(0xFF06B6D4)
-val AmberPrimary = Color(0xFFF59E0B)
-val EmeraldPrimary = Color(0xFF10B981)
+// Google Pixel / Material 3 Expressive accents
+val CrimsonPrimary = Color(0xFFE95C6E)
+val IndigoPrimary = Color(0xFF5B7FFF)
+val CyanPrimary = Color(0xFF00A7C4)
+val AmberPrimary = Color(0xFFF2B63D)
+val EmeraldPrimary = Color(0xFF19A974)
 
 // Tier colors for skin badges & distribution charts
 val TierLegendColor = Color(0xFFEF4444)
@@ -16,37 +16,29 @@ val TierExquisiteColor = Color(0xFFA855F7)
 val TierDeluxeColor = Color(0xFF38BDF8)
 val TierStandardColor = Color(0xFF94A3B8)
 
-// Dark surfaces (pure black AMOLED canvas with neutral stepped contrast)
-val DarkBackground = Color(0xFF000000)
-val DarkSurfaceLowest = Color(0xFF000000)
-val DarkSurfaceLow = Color(0xFF0A0A0A)
-val DarkSurfaceContainer = Color(0xFF111111)
-val DarkSurfaceHigh = Color(0xFF181818)
-val DarkSurfaceHighest = Color(0xFF222222)
-val DarkOnSurface = Color(0xFFF5F5F7)
-val DarkOnSurfaceVariant = Color(0xFF9A9AA3)
-val DarkOutline = Color(0xFF2E2E32)
-val DarkOutlineVariant = Color(0xFF1B1B1E)
+// Dark surfaces (Google Pixel M3 Expressive deep tonal slate)
+val DarkBackground = Color(0xFF0E1117)
+val DarkSurfaceLowest = Color(0xFF090B10)
+val DarkSurfaceLow = Color(0xFF181C24)
+val DarkSurfaceContainer = Color(0xFF1F242E)
+val DarkSurfaceHigh = Color(0xFF282E3A)
+val DarkSurfaceHighest = Color(0xFF333A48)
+val DarkOnSurface = Color(0xFFE4E7F0)
+val DarkOnSurfaceVariant = Color(0xFFC0C6D6)
+val DarkOutline = Color(0xFF8B92A4)
+val DarkOutlineVariant = Color(0xFF424858)
 
-// Pure Black (AMOLED) overrides
-val BlackBackground = Color(0xFF000000)
-val BlackSurfaceLowest = Color(0xFF000000)
-val BlackSurfaceLow = Color(0xFF0A0A0A)
-val BlackSurfaceContainer = Color(0xFF111111)
-val BlackSurfaceHigh = Color(0xFF181818)
-val BlackSurfaceHighest = Color(0xFF222222)
-
-// Light surfaces (airy modern neutral gray canvas with crisp pure white cards)
-val LightBackground = Color(0xFFF3F3F7)
+// Light surfaces (Google Pixel M3 Expressive airy porcelain)
+val LightBackground = Color(0xFFF4F6FC)
 val LightSurfaceLowest = Color(0xFFFFFFFF)
-val LightSurfaceLow = Color(0xFFFFFFFF)
-val LightSurfaceContainer = Color(0xFFECECF2)
-val LightSurfaceHigh = Color(0xFFE3E3EC)
-val LightSurfaceHighest = Color(0xFFD7D7E3)
-val LightOnSurface = Color(0xFF141418)
-val LightOnSurfaceVariant = Color(0xFF636370)
-val LightOutline = Color(0xFFC5C5D2)
-val LightOutlineVariant = Color(0xFFE2E2EA)
+val LightSurfaceLow = Color(0xFFECEFF8)
+val LightSurfaceContainer = Color(0xFFE4E8F3)
+val LightSurfaceHigh = Color(0xFFDCE1EE)
+val LightSurfaceHighest = Color(0xFFD2D8E8)
+val LightOnSurface = Color(0xFF171B24)
+val LightOnSurfaceVariant = Color(0xFF434857)
+val LightOutline = Color(0xFF737887)
+val LightOutlineVariant = Color(0xFFC2C7D6)
 
 fun tierColor(tier: String): Color = when (tier.lowercase()) {
     "legend" -> TierLegendColor
@@ -73,4 +65,3 @@ fun statBarSolidColor(label: String, index: Int): Color = when (label.lowercase(
     "deluxe" -> TierDeluxeColor
     else -> StatBarSolidColors[index % StatBarSolidColors.size]
 }
-

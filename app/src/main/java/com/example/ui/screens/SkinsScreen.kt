@@ -10,17 +10,18 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.Clear
 import androidx.compose.material.icons.rounded.Search
-import androidx.compose.foundation.layout.size
-import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material3.Button
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
@@ -37,13 +38,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawWithContent
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.layer.drawLayer
-import androidx.compose.ui.graphics.rememberGraphicsLayer
-import androidx.compose.ui.layout.onGloballyPositioned
-import androidx.compose.ui.layout.positionInRoot
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -53,9 +48,9 @@ import com.example.data.local.SkinViewMode
 import com.example.data.remote.SkinItem
 import com.example.data.remote.StalkResponse
 import com.example.ui.components.CompactSkinViewToggle
-import com.example.ui.components.EdgeBlurPosition
+import com.example.ui.components.EdgeScrimPosition
 import com.example.ui.components.EmptyStateView
-import com.example.ui.components.ScrollEdgeBlurOverlay
+import com.example.ui.components.ExpressiveEdgeScrim
 import com.example.ui.components.SkinCategoryCarouselSection
 import com.example.ui.components.SkinListCategorySection
 import com.example.ui.components.groupSkinsByTier
@@ -197,12 +192,12 @@ fun SkinsScreen(
                 }
             },
             singleLine = true,
-            shape = RoundedCornerShape(16.dp),
+            shape = CircleShape,
             colors = OutlinedTextFieldDefaults.colors(
-                focusedBorderColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.65f),
-                unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant,
-                focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerLow,
-                unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+                focusedBorderColor = MaterialTheme.colorScheme.primary,
+                unfocusedBorderColor = Color.Transparent,
+                focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
             ),
             modifier = Modifier
                 .fillMaxWidth()
@@ -215,11 +210,11 @@ fun SkinsScreen(
         if (allSkins.isNotEmpty()) {
             Button(
                 onClick = { showPosterDialog = true },
-                shape = RoundedCornerShape(14.dp),
+                shape = CircleShape,
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 20.dp)
-                    .height(48.dp)
+                    .height(50.dp)
                     .testTag("skins_generate_poster_button"),
             ) {
                 Icon(
@@ -249,9 +244,6 @@ fun SkinsScreen(
                 )
             }
         } else {
-            val listLayer = rememberGraphicsLayer()
-            var listOffsetInRoot by remember { mutableStateOf(Offset.Zero) }
-
             Box(
                 modifier = Modifier
                     .weight(1f)
@@ -260,13 +252,7 @@ fun SkinsScreen(
                 LazyColumn(
                     contentPadding = PaddingValues(top = 14.dp, bottom = 96.dp),
                     verticalArrangement = Arrangement.spacedBy(20.dp),
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .onGloballyPositioned { listOffsetInRoot = it.positionInRoot() }
-                        .drawWithContent {
-                            listLayer.record { this@drawWithContent.drawContent() }
-                            drawLayer(listLayer)
-                        },
+                    modifier = Modifier.fillMaxSize(),
                 ) {
 
                     when (skinViewMode) {
@@ -299,11 +285,9 @@ fun SkinsScreen(
                     }
                 }
 
-                ScrollEdgeBlurOverlay(
-                    position = EdgeBlurPosition.TOP,
-                    height = 42.dp,
-                    backdropLayer = listLayer,
-                    backdropOffsetInRoot = listOffsetInRoot,
+                ExpressiveEdgeScrim(
+                    position = EdgeScrimPosition.TOP,
+                    height = 24.dp,
                     modifier = Modifier.align(Alignment.TopCenter),
                 )
             }

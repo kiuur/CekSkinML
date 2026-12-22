@@ -54,8 +54,7 @@ fun LaunchSplashOverlay(
         exit = fadeOut(animationSpec = tween(durationMillis = 280, easing = FastOutSlowInEasing)),
     ) {
         val bg = MaterialTheme.colorScheme.background
-        val isLightMode = bg.luminance() > 0.5f
-        val textColor = if (isLightMode) Color.Black else Color.White
+        val textColor = MaterialTheme.colorScheme.onBackground
         val wordStyle = TextStyle(
             fontFamily = AmbisiFontFamily,
             fontSize = 114.sp,

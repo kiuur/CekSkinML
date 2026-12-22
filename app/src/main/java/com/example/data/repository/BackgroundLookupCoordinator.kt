@@ -55,6 +55,9 @@ class BackgroundLookupCoordinator(
     private val _uiState = MutableStateFlow<StalkUiState>(StalkUiState.Idle)
     val uiState: StateFlow<StalkUiState> = _uiState.asStateFlow()
 
+    private val _lastSuccessState = MutableStateFlow<StalkUiState.Success?>(null)
+    val lastSuccessState: StateFlow<StalkUiState.Success?> = _lastSuccessState.asStateFlow()
+
     private val _loadingElapsedSeconds = MutableStateFlow(0)
     val loadingElapsedSeconds: StateFlow<Int> = _loadingElapsedSeconds.asStateFlow()
 
@@ -122,6 +125,26 @@ class BackgroundLookupCoordinator(
         _subScreen.value = SubScreen.NONE
         _currentTab.value = AppTab.HOME
         _uiState.value = StalkUiState.Idle
+    }
+
+    fun restoreActiveProfileFromMiniBar() {
+        val last = _lastSuccessState.value ?: return
+        _subScreen.value = SubScreen.NONE
+        _currentTab.value = AppTab.HOME
+        _uiState.value = last
+    }
+
+    fun refreshMiniBarProfile() {
+        val profile = _lastSuccessState.value?.response?.profile
+        if (profile != null) {
+            _subScreen.value = SubScreen.NONE
+            _currentTab.value = AppTab.HOME
+            lookupAccount(profile.id.toString(), profile.zone.toString(), forceRefresh = true)
+        } else {
+            _subScreen.value = SubScreen.NONE
+            _currentTab.value = AppTab.HOME
+            refreshCurrent()
+        }
     }
 
     fun onUserIdChange(value: String) {
@@ -318,6 +341,9 @@ class BackgroundLookupCoordinator(
                     message = result.message,
                 )
             }
+            if (nextState is StalkUiState.Success) {
+                _lastSuccessState.value = nextState
+            }
             _uiState.value = nextState
             updateTaskStatus(isStalking = false)
 
@@ -356,7 +382,7 @@ class BackgroundLookupCoordinator(
 
         applicationScope.launch {
             val result = repository.loadCachedSnapshot(entry)
-            _uiState.value = when (result) {
+            val nextState = when (result) {
                 is StalkResult.Success -> StalkUiState.Success(
                     response = result.data,
                     fromLocalCache = true,
@@ -367,6 +393,10 @@ class BackgroundLookupCoordinator(
                     message = result.message,
                 )
             }
+            if (nextState is StalkUiState.Success) {
+                _lastSuccessState.value = nextState
+            }
+            _uiState.value = nextState
         }
     }
 

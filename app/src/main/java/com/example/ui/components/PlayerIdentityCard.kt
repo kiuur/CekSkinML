@@ -82,11 +82,12 @@ fun PlayerIdentityHeroCard(
         blurRadius = 6f,
     )
 
-    Column(
+    val hasBio = showPlayerBio && !profile.bio.isNullOrBlank()
+
+    Box(
         modifier = modifier
             .fillMaxWidth()
             .padding(horizontal = 20.dp),
-        verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         // True 16:9 horizontal card with untouched original graffiti colors
         Box(
@@ -111,7 +112,7 @@ fun PlayerIdentityHeroCard(
             Column(
                 modifier = Modifier
                     .fillMaxSize()
-                    .padding(horizontal = 14.dp, vertical = 11.dp),
+                    .padding(horizontal = 14.dp, vertical = if (hasBio) 9.dp else 11.dp),
                 verticalArrangement = Arrangement.SpaceBetween,
             ) {
                 // Top compact telemetry strip
@@ -209,19 +210,19 @@ fun PlayerIdentityHeroCard(
                     Box(contentAlignment = Alignment.Center) {
                         Box(
                             modifier = Modifier
-                                .size(76.dp)
-                                .clip(RoundedCornerShape(22.dp))
+                                .size(if (hasBio) 66.dp else 76.dp)
+                                .clip(RoundedCornerShape(20.dp))
                                 .border(
                                     width = 1.5.dp,
                                     color = Color.White.copy(alpha = 0.85f),
-                                    shape = RoundedCornerShape(22.dp),
+                                    shape = RoundedCornerShape(20.dp),
                                 ),
                         )
                         PlayerAvatar(
                             url = profile.avatar,
                             contentDescription = stringResource(R.string.cd_avatar),
-                            modifier = Modifier.size(68.dp),
-                            cornerRadiusDp = 18,
+                            modifier = Modifier.size(if (hasBio) 58.dp else 68.dp),
+                            cornerRadiusDp = 16,
                         )
                         Surface(
                             shape = CircleShape,
@@ -340,6 +341,42 @@ fun PlayerIdentityHeroCard(
                     }
                 }
 
+                // Merged monochrome Bio strip right inside the 16:9 graffiti card
+                if (hasBio) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(12.dp))
+                            .background(Color.Black.copy(alpha = 0.44f))
+                            .border(0.6.dp, Color.White.copy(alpha = 0.22f), RoundedCornerShape(12.dp))
+                            .padding(horizontal = 9.dp, vertical = 4.dp)
+                            .testTag("hero_bio_inline"),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(7.dp),
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .width(2.5.dp)
+                                .height(14.dp)
+                                .clip(CircleShape)
+                                .background(Color.White.copy(alpha = 0.88f)),
+                        )
+                        Text(
+                            text = "“${profile.bio}”",
+                            style = MaterialTheme.typography.labelSmall.copy(
+                                fontSize = 10.sp,
+                                fontStyle = FontStyle.Italic,
+                                fontWeight = FontWeight.Medium,
+                                lineHeight = 13.sp,
+                                shadow = textShadow,
+                            ),
+                            color = Color.White.copy(alpha = 0.94f),
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
+                }
+
                 // Bottom row inside 16:9 card: inline quick stats on left + compact Favorit/Share icons on right
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -447,36 +484,6 @@ fun PlayerIdentityHeroCard(
                         }
                     }
                 }
-            }
-        }
-
-        // Optional Bio strip placed cleanly below so the card itself stays strictly 16:9
-        if (showPlayerBio && !profile.bio.isNullOrBlank()) {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .framedCardSurface(cornerRadius = 16.dp)
-                    .padding(horizontal = 14.dp, vertical = 10.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
-            ) {
-                Box(
-                    modifier = Modifier
-                        .width(3.dp)
-                        .height(22.dp)
-                        .clip(CircleShape)
-                        .background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.65f)),
-                )
-                Text(
-                    text = "“${profile.bio}”",
-                    style = MaterialTheme.typography.bodySmall.copy(
-                        fontStyle = FontStyle.Italic,
-                        lineHeight = 17.sp,
-                    ),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
-                )
             }
         }
     }

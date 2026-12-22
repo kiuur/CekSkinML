@@ -111,27 +111,22 @@ fun NoInternetScreen(
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
                 modifier = Modifier
                     .clip(CircleShape)
-                    .background(MaterialTheme.colorScheme.error.copy(alpha = 0.12f))
-                    .border(
-                        width = 0.75.dp,
-                        color = MaterialTheme.colorScheme.error.copy(alpha = 0.30f),
-                        shape = CircleShape,
-                    )
-                    .padding(horizontal = 12.dp, vertical = 5.dp),
+                    .background(MaterialTheme.colorScheme.errorContainer)
+                    .padding(horizontal = 14.dp, vertical = 6.dp),
             ) {
                 Icon(
                     imageVector = Icons.Rounded.WifiOff,
                     contentDescription = null,
-                    tint = MaterialTheme.colorScheme.error,
-                    modifier = Modifier.size(13.dp),
+                    tint = MaterialTheme.colorScheme.onErrorContainer,
+                    modifier = Modifier.size(14.dp),
                 )
                 Text(
                     text = "Offline",
-                    style = MaterialTheme.typography.labelSmall.copy(
+                    style = MaterialTheme.typography.labelMedium.copy(
                         fontWeight = FontWeight.SemiBold,
-                        letterSpacing = 0.4.sp,
+                        letterSpacing = 0.2.sp,
                     ),
-                    color = MaterialTheme.colorScheme.error,
+                    color = MaterialTheme.colorScheme.onErrorContainer,
                 )
             }
 
@@ -157,10 +152,10 @@ fun NoInternetScreen(
 
             Button(
                 onClick = onRetry,
-                shape = RoundedCornerShape(16.dp),
+                shape = CircleShape,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(50.dp)
+                    .height(52.dp)
                     .testTag("no_internet_retry_button"),
             ) {
                 Icon(

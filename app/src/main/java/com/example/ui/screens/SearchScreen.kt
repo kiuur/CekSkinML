@@ -49,7 +49,6 @@ import androidx.compose.material.icons.rounded.Style
 import androidx.compose.material.icons.rounded.Tag
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -59,7 +58,6 @@ import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -69,13 +67,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawWithContent
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.layer.drawLayer
-import androidx.compose.ui.graphics.rememberGraphicsLayer
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.layout.onGloballyPositioned
-import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
@@ -89,13 +82,14 @@ import androidx.compose.ui.unit.dp
 import com.example.R
 import com.example.data.remote.SearchPlayerItem
 import com.example.ui.SearchUiState
-import com.example.ui.components.EdgeBlurPosition
+import com.example.ui.components.EdgeScrimPosition
 import com.example.ui.components.EmptyStateView
+import com.example.ui.components.ExpressiveEdgeScrim
+import com.example.ui.components.PixelIconBadge
 import com.example.ui.components.PlayerAvatar
-import com.example.ui.components.ScrollEdgeBlurOverlay
 import com.example.ui.components.formatCount
 import com.example.ui.components.formatDurationMs
-import com.example.ui.components.framedCardSurface
+import com.example.ui.components.pixelGroupItemShape
 import com.example.ui.components.regionFlagEmoji
 
 private const val SEARCH_PAGE_SIZE = 10
@@ -189,12 +183,12 @@ fun SearchScreen(
                         onSubmit()
                     },
                 ),
-                shape = RoundedCornerShape(16.dp),
+                shape = CircleShape,
                 colors = OutlinedTextFieldDefaults.colors(
-                    focusedBorderColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.65f),
-                    unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant,
-                    focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerLow,
-                    unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+                    focusedBorderColor = MaterialTheme.colorScheme.primary,
+                    unfocusedBorderColor = Color.Transparent,
+                    focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                    unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
                 ),
                 modifier = Modifier
                     .weight(1f)
@@ -207,8 +201,8 @@ fun SearchScreen(
                     onSubmit()
                 },
                 enabled = uiState !is SearchUiState.Loading,
-                shape = RoundedCornerShape(16.dp),
-                contentPadding = PaddingValues(horizontal = 16.dp),
+                shape = CircleShape,
+                contentPadding = PaddingValues(horizontal = 20.dp),
                 modifier = Modifier
                     .height(54.dp)
                     .testTag("player_search_button"),
@@ -234,12 +228,12 @@ fun SearchScreen(
                         onSubmit()
                     },
                 ),
-                shape = RoundedCornerShape(16.dp),
+                shape = CircleShape,
                 colors = OutlinedTextFieldDefaults.colors(
-                    focusedBorderColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.65f),
-                    unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant,
-                    focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerLow,
-                    unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+                    focusedBorderColor = MaterialTheme.colorScheme.primary,
+                    unfocusedBorderColor = Color.Transparent,
+                    focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                    unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
                 ),
                 modifier = Modifier
                     .fillMaxWidth()
@@ -279,9 +273,6 @@ fun SearchScreen(
 
         Spacer(modifier = Modifier.height(6.dp))
 
-        val listLayer = rememberGraphicsLayer()
-        var listOffsetInRoot by remember { mutableStateOf(Offset.Zero) }
-
         Box(
             modifier = Modifier
                 .weight(1f)
@@ -291,13 +282,7 @@ fun SearchScreen(
                 targetState = uiState,
                 transitionSpec = { fadeIn() togetherWith fadeOut() },
                 label = "search_content",
-                modifier = Modifier
-                    .fillMaxSize()
-                    .onGloballyPositioned { listOffsetInRoot = it.positionInRoot() }
-                    .drawWithContent {
-                        listLayer.record { this@drawWithContent.drawContent() }
-                        drawLayer(listLayer)
-                    },
+                modifier = Modifier.fillMaxSize(),
             ) { state ->
                 when (state) {
                     is SearchUiState.Idle -> {
@@ -335,63 +320,57 @@ fun SearchScreen(
                             }
                             Spacer(modifier = Modifier.height(8.dp))
                             Column(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .framedCardSurface(cornerRadius = 20.dp),
+                                modifier = Modifier.fillMaxWidth(),
+                                verticalArrangement = Arrangement.spacedBy(2.5.dp),
                             ) {
                                 recentSearchQueries.forEachIndexed { index, q ->
-                                    Row(
+                                    val shape = pixelGroupItemShape(index, recentSearchQueries.size)
+                                    Surface(
+                                        shape = shape,
+                                        color = MaterialTheme.colorScheme.surfaceContainerLow,
                                         modifier = Modifier
                                             .fillMaxWidth()
+                                            .clip(shape)
                                             .clickable {
                                                 keyboard?.hide()
                                                 onRecentQueryClick(q)
                                             }
-                                            .padding(start = 14.dp, end = 4.dp, top = 4.dp, bottom = 4.dp)
                                             .testTag("search_history_item_${q.lowercase().replace(' ', '_')}"),
-                                        verticalAlignment = Alignment.CenterVertically,
                                     ) {
-                                        Box(
+                                        Row(
                                             modifier = Modifier
-                                                .size(34.dp)
-                                                .clip(RoundedCornerShape(10.dp))
-                                                .background(MaterialTheme.colorScheme.surfaceContainerHigh),
-                                            contentAlignment = Alignment.Center,
+                                                .fillMaxWidth()
+                                                .padding(start = 14.dp, end = 6.dp, top = 8.dp, bottom = 8.dp),
+                                            verticalAlignment = Alignment.CenterVertically,
                                         ) {
-                                            Icon(
-                                                imageVector = Icons.Rounded.Schedule,
-                                                contentDescription = null,
-                                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                                                modifier = Modifier.size(16.dp),
+                                            PixelIconBadge(
+                                                icon = Icons.Rounded.Schedule,
+                                                containerColor = MaterialTheme.colorScheme.secondaryContainer,
+                                                contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                                                size = 38.dp,
+                                                iconSize = 18.dp,
                                             )
-                                        }
-                                        Spacer(modifier = Modifier.width(12.dp))
-                                        Text(
-                                            text = q,
-                                            style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Medium),
-                                            color = MaterialTheme.colorScheme.onSurface,
-                                            maxLines = 1,
-                                            overflow = TextOverflow.Ellipsis,
-                                            modifier = Modifier.weight(1f),
-                                        )
-                                        IconButton(
-                                            onClick = { onRemoveRecentQuery(q) },
-                                            modifier = Modifier.testTag("search_history_remove_${q.lowercase().replace(' ', '_')}"),
-                                        ) {
-                                            Icon(
-                                                imageVector = Icons.Rounded.Clear,
-                                                contentDescription = "Hapus $q",
-                                                tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.65f),
-                                                modifier = Modifier.size(18.dp),
+                                            Spacer(modifier = Modifier.width(12.dp))
+                                            Text(
+                                                text = q,
+                                                style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
+                                                color = MaterialTheme.colorScheme.onSurface,
+                                                maxLines = 1,
+                                                overflow = TextOverflow.Ellipsis,
+                                                modifier = Modifier.weight(1f),
                                             )
+                                            IconButton(
+                                                onClick = { onRemoveRecentQuery(q) },
+                                                modifier = Modifier.testTag("search_history_remove_${q.lowercase().replace(' ', '_')}"),
+                                            ) {
+                                                Icon(
+                                                    imageVector = Icons.Rounded.Clear,
+                                                    contentDescription = "Hapus $q",
+                                                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                    modifier = Modifier.size(18.dp),
+                                                )
+                                            }
                                         }
-                                    }
-                                    if (index < recentSearchQueries.lastIndex) {
-                                        HorizontalDivider(
-                                            modifier = Modifier.padding(start = 60.dp, end = 16.dp),
-                                            thickness = 0.75.dp,
-                                            color = MaterialTheme.colorScheme.outlineVariant,
-                                        )
                                     }
                                 }
                             }
@@ -429,41 +408,37 @@ fun SearchScreen(
                         contentAlignment = Alignment.Center,
                     ) {
                         Surface(
-                            shape = RoundedCornerShape(24.dp),
-                            color = MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.28f),
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .border(
-                                    width = 1.dp,
-                                    color = MaterialTheme.colorScheme.error.copy(alpha = 0.45f),
-                                    shape = RoundedCornerShape(24.dp),
-                                ),
+                            shape = RoundedCornerShape(28.dp),
+                            color = MaterialTheme.colorScheme.errorContainer,
+                            modifier = Modifier.fillMaxWidth(),
                         ) {
                             Column(
-                                modifier = Modifier.padding(20.dp),
-                                verticalArrangement = Arrangement.spacedBy(10.dp),
+                                modifier = Modifier.padding(22.dp),
+                                verticalArrangement = Arrangement.spacedBy(12.dp),
                             ) {
-                                Row(verticalAlignment = Alignment.CenterVertically) {
-                                    Icon(
-                                        imageVector = Icons.Rounded.ErrorOutline,
-                                        contentDescription = null,
-                                        tint = MaterialTheme.colorScheme.error,
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                                ) {
+                                    PixelIconBadge(
+                                        icon = Icons.Rounded.ErrorOutline,
+                                        containerColor = MaterialTheme.colorScheme.error,
+                                        contentColor = MaterialTheme.colorScheme.onError,
                                     )
-                                    Spacer(modifier = Modifier.width(8.dp))
                                     Text(
                                         text = "Pencarian Gagal",
-                                        style = MaterialTheme.typography.titleMedium,
-                                        color = MaterialTheme.colorScheme.onSurface,
+                                        style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                                        color = MaterialTheme.colorScheme.onErrorContainer,
                                     )
                                 }
                                 Text(
                                     text = state.message,
                                     style = MaterialTheme.typography.bodyMedium,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    color = MaterialTheme.colorScheme.onErrorContainer.copy(alpha = 0.85f),
                                 )
-                                OutlinedButton(
+                                Button(
                                     onClick = onSubmit,
-                                    shape = RoundedCornerShape(14.dp),
+                                    shape = CircleShape,
                                     modifier = Modifier
                                         .height(48.dp)
                                         .testTag("search_retry_button"),
@@ -538,27 +513,28 @@ fun SearchScreen(
                         ) {
                             if (!state.fallbackFrom.isNullOrBlank() && !state.fallbackUsed.isNullOrBlank()) {
                                 item(key = "fallback_notice") {
-                                    Box(
+                                    Surface(
+                                        shape = RoundedCornerShape(22.dp),
+                                        color = MaterialTheme.colorScheme.secondaryContainer,
                                         modifier = Modifier
                                             .fillMaxWidth()
-                                            .framedCardSurface(cornerRadius = 14.dp)
                                             .testTag("search_fallback_banner"),
                                     ) {
                                         Row(
-                                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
+                                            modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
                                             verticalAlignment = Alignment.CenterVertically,
-                                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                            horizontalArrangement = Arrangement.spacedBy(12.dp),
                                         ) {
-                                            Icon(
-                                                imageVector = Icons.Rounded.Info,
-                                                contentDescription = null,
-                                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                                                modifier = Modifier.size(16.dp),
+                                            PixelIconBadge(
+                                                icon = Icons.Rounded.Info,
+                                                containerColor = MaterialTheme.colorScheme.secondary,
+                                                contentColor = MaterialTheme.colorScheme.onSecondary,
+                                                size = 34.dp,
                                             )
                                             Text(
                                                 text = "Hasil serupa untuk \"${state.fallbackUsed}\".",
-                                                style = MaterialTheme.typography.bodySmall,
-                                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Medium),
+                                                color = MaterialTheme.colorScheme.onSecondaryContainer,
                                             )
                                         }
                                     }
@@ -591,12 +567,7 @@ fun SearchScreen(
                                     }
                                     Surface(
                                         shape = CircleShape,
-                                        color = MaterialTheme.colorScheme.surfaceContainerLow,
-                                        modifier = Modifier.border(
-                                            width = 1.dp,
-                                            color = MaterialTheme.colorScheme.outlineVariant,
-                                            shape = CircleShape,
-                                        ),
+                                        color = MaterialTheme.colorScheme.surfaceContainerHigh,
                                     ) {
                                         Text(
                                             text = if (showLatencyBadge) {
@@ -643,11 +614,9 @@ fun SearchScreen(
             }
             }
 
-            ScrollEdgeBlurOverlay(
-                position = EdgeBlurPosition.TOP,
-                height = 42.dp,
-                backdropLayer = listLayer,
-                backdropOffsetInRoot = listOffsetInRoot,
+            ExpressiveEdgeScrim(
+                position = EdgeScrimPosition.TOP,
+                height = 24.dp,
                 modifier = Modifier.align(Alignment.TopCenter),
             )
         }
@@ -661,21 +630,12 @@ private fun SearchInfoBadge(
     highlighted: Boolean,
 ) {
     Surface(
-        shape = RoundedCornerShape(12.dp),
+        shape = CircleShape,
         color = if (highlighted) {
-            MaterialTheme.colorScheme.primaryContainer
+            MaterialTheme.colorScheme.secondaryContainer
         } else {
             MaterialTheme.colorScheme.surfaceContainerLow
         },
-        modifier = Modifier.border(
-            width = 1.dp,
-            color = if (highlighted) {
-                MaterialTheme.colorScheme.primary.copy(alpha = 0.55f)
-            } else {
-                MaterialTheme.colorScheme.outlineVariant
-            },
-            shape = RoundedCornerShape(12.dp),
-        ),
     ) {
         Row(
             modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
@@ -714,13 +674,9 @@ private fun SearchStepCard(
     modifier: Modifier = Modifier,
 ) {
     Surface(
-        shape = RoundedCornerShape(14.dp),
-        color = MaterialTheme.colorScheme.surfaceContainer,
-        modifier = modifier.border(
-            width = 1.dp,
-            color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.85f),
-            shape = RoundedCornerShape(14.dp),
-        ),
+        shape = RoundedCornerShape(20.dp),
+        color = MaterialTheme.colorScheme.surfaceContainerLow,
+        modifier = modifier,
     ) {
         Column(
             modifier = Modifier.padding(horizontal = 10.dp, vertical = 10.dp),
@@ -764,15 +720,16 @@ private fun PaginationBar(
     onPageSelected: (Int) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Box(
-        modifier = modifier
-            .fillMaxWidth()
-            .framedCardSurface(cornerRadius = 20.dp),
+    Surface(
+        shape = CircleShape,
+        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+        tonalElevation = 4.dp,
+        modifier = modifier.fillMaxWidth(),
     ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 6.dp, vertical = 4.dp),
+                .padding(horizontal = 6.dp, vertical = 6.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween,
         ) {
@@ -788,7 +745,7 @@ private fun PaginationBar(
             }
 
             LazyRow(
-                horizontalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterHorizontally),
+                horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally),
                 verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier.weight(1f),
                 contentPadding = PaddingValues(horizontal = 2.dp),
@@ -796,15 +753,15 @@ private fun PaginationBar(
                 items((1..totalPages).toList(), key = { it }) { page ->
                     val selected = page == currentPage
                     Surface(
-                        shape = RoundedCornerShape(12.dp),
+                        shape = CircleShape,
                         color = if (selected) {
                             MaterialTheme.colorScheme.primary
                         } else {
-                            MaterialTheme.colorScheme.surfaceContainerHigh
+                            MaterialTheme.colorScheme.surfaceContainerHighest
                         },
                         modifier = Modifier
-                            .size(48.dp)
-                            .clip(RoundedCornerShape(12.dp))
+                            .size(44.dp)
+                            .clip(CircleShape)
                             .clickable { onPageSelected(page) }
                             .testTag("pagination_page_$page"),
                     ) {
@@ -850,177 +807,174 @@ private fun SearchResultCard(
         ?.takeIf { it.hasSquad && !it.name.isNullOrBlank() }
         ?.let { it.tag?.takeIf { t -> t.isNotBlank() } ?: it.name }
 
-    Column(
+    Surface(
+        shape = RoundedCornerShape(28.dp),
+        color = if (isTopMatch) {
+            MaterialTheme.colorScheme.surfaceContainerHigh
+        } else {
+            MaterialTheme.colorScheme.surfaceContainerLow
+        },
         modifier = Modifier
             .fillMaxWidth()
-            .framedCardSurface(
-                cornerRadius = 22.dp,
-                highlighted = isTopMatch,
-                accentColor = if (isTopMatch) MaterialTheme.colorScheme.primary else null,
-            )
+            .clip(RoundedCornerShape(28.dp))
             .clickable(onClick = onClick)
             .testTag("search_result_${player.playerId}_${player.resolvedZone}"),
     ) {
-        // Upper identity dossier section
-        Row(
+        Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 14.dp, vertical = 14.dp),
-            verticalAlignment = Alignment.CenterVertically,
+                .padding(14.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Box {
-                PlayerAvatar(
-                    url = player.resolvedAvatar,
-                    contentDescription = player.nickname,
-                    modifier = Modifier.size(58.dp),
-                    cornerRadiusDp = 16,
-                )
-                Box(
-                    modifier = Modifier
-                        .align(Alignment.BottomEnd)
-                        .clip(RoundedCornerShape(topStart = 8.dp, bottomEnd = 16.dp))
-                        .background(MaterialTheme.colorScheme.background.copy(alpha = 0.86f))
-                        .padding(horizontal = 5.dp, vertical = 2.dp),
-                ) {
-                    Text(
-                        text = "Lv.${player.level}",
-                        style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
-                        color = MaterialTheme.colorScheme.onSurface,
-                    )
-                }
-            }
-
-            Spacer(modifier = Modifier.width(12.dp))
-
-            Column(
-                modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(3.dp),
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
             ) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(6.dp),
-                ) {
-                    Text(
-                        text = if (flag.isNotBlank()) "$flag ${player.nickname}" else player.nickname,
-                        style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
-                        color = MaterialTheme.colorScheme.onSurface,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.weight(1f, fill = false),
+                Box {
+                    PlayerAvatar(
+                        url = player.resolvedAvatar,
+                        contentDescription = player.nickname,
+                        modifier = Modifier.size(58.dp),
+                        cornerRadiusDp = 50,
                     )
-                    if (isTopMatch) {
-                        Surface(
-                            shape = RoundedCornerShape(6.dp),
-                            color = MaterialTheme.colorScheme.primary.copy(alpha = 0.14f),
-                        ) {
-                            Text(
-                                text = "Teratas",
-                                style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.SemiBold),
-                                color = MaterialTheme.colorScheme.primary,
-                                modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
-                                maxLines = 1,
-                            )
-                        }
+                    Surface(
+                        shape = CircleShape,
+                        color = MaterialTheme.colorScheme.secondaryContainer,
+                        modifier = Modifier.align(Alignment.BottomEnd),
+                    ) {
+                        Text(
+                            text = "Lv.${player.level}",
+                            style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
+                            color = MaterialTheme.colorScheme.onSecondaryContainer,
+                            modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
+                        )
                     }
                 }
 
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                Spacer(modifier = Modifier.width(12.dp))
+
+                Column(
+                    modifier = Modifier.weight(1f),
+                    verticalArrangement = Arrangement.spacedBy(3.dp),
                 ) {
-                    Text(
-                        text = "#$rankNumber • ${player.playerId} (${player.resolvedZone})",
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                    if (!player.lastActiveAgo.isNullOrBlank()) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    ) {
                         Text(
-                            text = "•",
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.outlineVariant,
+                            text = if (flag.isNotBlank()) "$flag ${player.nickname}" else player.nickname,
+                            style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                            color = MaterialTheme.colorScheme.onSurface,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.weight(1f, fill = false),
                         )
+                        if (isTopMatch) {
+                            Surface(
+                                shape = CircleShape,
+                                color = MaterialTheme.colorScheme.primary,
+                            ) {
+                                Text(
+                                    text = "Teratas",
+                                    style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
+                                    color = MaterialTheme.colorScheme.onPrimary,
+                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
+                                    maxLines = 1,
+                                )
+                            }
+                        }
+                    }
+
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    ) {
                         Text(
-                            text = player.lastActiveAgo,
+                            text = "#$rankNumber • ${player.playerId} (${player.resolvedZone})",
                             style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.primary,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                        if (!player.lastActiveAgo.isNullOrBlank()) {
+                            Text(
+                                text = "•",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.outlineVariant,
+                            )
+                            Text(
+                                text = player.lastActiveAgo,
+                                style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.SemiBold),
+                                color = MaterialTheme.colorScheme.primary,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                        }
+                    }
+
+                    if (showBio && !player.bio.isNullOrBlank()) {
+                        Text(
+                            text = "“${player.bio}”",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.85f),
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                         )
                     }
                 }
 
-                if (showBio && !player.bio.isNullOrBlank()) {
-                    Text(
-                        text = "“${player.bio}”",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.85f),
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
+                Spacer(modifier = Modifier.width(8.dp))
+
+                Box(
+                    modifier = Modifier
+                        .size(38.dp)
+                        .clip(CircleShape)
+                        .background(
+                            if (isTopMatch) MaterialTheme.colorScheme.primary
+                            else MaterialTheme.colorScheme.primaryContainer,
+                        ),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Rounded.ArrowForward,
+                        contentDescription = "Lihat profil",
+                        tint = if (isTopMatch) MaterialTheme.colorScheme.onPrimary
+                        else MaterialTheme.colorScheme.onPrimaryContainer,
+                        modifier = Modifier.size(18.dp),
                     )
                 }
             }
 
-            Spacer(modifier = Modifier.width(8.dp))
-
-            Box(
-                modifier = Modifier
-                    .size(34.dp)
-                    .clip(CircleShape)
-                    .background(
-                        if (isTopMatch) MaterialTheme.colorScheme.primary
-                        else MaterialTheme.colorScheme.surfaceContainerHigh,
-                    ),
-                contentAlignment = Alignment.Center,
+            // GoPix individual tonal metric pills (zero hairline dividers)
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                verticalAlignment = Alignment.CenterVertically,
             ) {
-                Icon(
-                    imageVector = Icons.AutoMirrored.Rounded.ArrowForward,
-                    contentDescription = "Lihat profil",
-                    tint = if (isTopMatch) MaterialTheme.colorScheme.onPrimary
-                    else MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.size(16.dp),
+                DossierMetricCell(
+                    label = "Rank",
+                    value = player.currentRank ?: "Unranked",
+                    containerColor = if (isTopMatch) MaterialTheme.colorScheme.primaryContainer
+                    else MaterialTheme.colorScheme.surfaceContainer,
+                    contentColor = if (isTopMatch) MaterialTheme.colorScheme.onPrimaryContainer
+                    else MaterialTheme.colorScheme.onSurface,
+                    modifier = Modifier.weight(1.25f),
+                )
+                DossierMetricCell(
+                    label = "Skin",
+                    value = "${player.skinCount}",
+                    containerColor = MaterialTheme.colorScheme.surfaceContainer,
+                    contentColor = MaterialTheme.colorScheme.onSurface,
+                    modifier = Modifier.weight(0.75f),
+                )
+                DossierMetricCell(
+                    label = if (squadDisplay != null) "Squad" else "Status",
+                    value = squadDisplay ?: (player.lastActiveAgo ?: "Offline"),
+                    containerColor = MaterialTheme.colorScheme.surfaceContainer,
+                    contentColor = MaterialTheme.colorScheme.onSurface,
+                    modifier = Modifier.weight(1f),
                 )
             }
-        }
-
-        HorizontalDivider(
-            thickness = 0.75.dp,
-            color = MaterialTheme.colorScheme.outlineVariant,
-        )
-
-        // Clean hairline-divided bottom dossier metrics strip
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 6.dp, vertical = 9.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            DossierMetricCell(
-                label = "Rank",
-                value = player.currentRank ?: "Unranked",
-                modifier = Modifier.weight(1.25f),
-            )
-            VerticalDivider(
-                modifier = Modifier.height(22.dp),
-                thickness = 0.75.dp,
-                color = MaterialTheme.colorScheme.outlineVariant,
-            )
-            DossierMetricCell(
-                label = "Skin",
-                value = "${player.skinCount}",
-                modifier = Modifier.weight(0.75f),
-            )
-            VerticalDivider(
-                modifier = Modifier.height(22.dp),
-                thickness = 0.75.dp,
-                color = MaterialTheme.colorScheme.outlineVariant,
-            )
-            DossierMetricCell(
-                label = if (squadDisplay != null) "Squad" else "Status",
-                value = squadDisplay ?: (player.lastActiveAgo ?: "Offline"),
-                modifier = Modifier.weight(1f),
-            )
         }
     }
 }
@@ -1029,26 +983,34 @@ private fun SearchResultCard(
 private fun DossierMetricCell(
     label: String,
     value: String,
+    containerColor: Color,
+    contentColor: Color,
     modifier: Modifier = Modifier,
 ) {
-    Column(
-        modifier = modifier.padding(horizontal = 6.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(1.dp),
+    Surface(
+        shape = RoundedCornerShape(16.dp),
+        color = containerColor,
+        modifier = modifier,
     ) {
-        Text(
-            text = label,
-            style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            maxLines = 1,
-        )
-        Text(
-            text = value,
-            style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
-            color = MaterialTheme.colorScheme.onSurface,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-        )
+        Column(
+            modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(1.dp),
+        ) {
+            Text(
+                text = label,
+                style = MaterialTheme.typography.labelSmall,
+                color = contentColor.copy(alpha = 0.72f),
+                maxLines = 1,
+            )
+            Text(
+                text = value,
+                style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
+                color = contentColor,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
     }
 }
 
