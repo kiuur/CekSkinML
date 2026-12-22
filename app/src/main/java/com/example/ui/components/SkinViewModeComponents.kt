@@ -6,15 +6,11 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.FormatListBulleted
 import androidx.compose.material.icons.rounded.AutoAwesome
@@ -22,10 +18,14 @@ import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.material.icons.rounded.Palette
 import androidx.compose.material.icons.rounded.ViewCarousel
 import androidx.compose.material3.Icon
+import androidx.compose.material3.ListItem
+import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -33,10 +33,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
@@ -45,7 +43,7 @@ import com.example.data.remote.SkinItem
 import com.example.ui.theme.tierColor
 
 /**
- * GoPix pill toggle for switching between Kartu (carousel) and List modes.
+ * Material 3 Expressive Connected Button Group for switching between Kartu & List.
  */
 @Composable
 fun CompactSkinViewToggle(
@@ -53,60 +51,29 @@ fun CompactSkinViewToggle(
     onModeSelected: (SkinViewMode) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        modifier = modifier
-            .clip(CircleShape)
-            .background(MaterialTheme.colorScheme.surfaceContainerHigh)
-            .padding(4.dp),
-    ) {
-        CompactToggleIcon(
+    val options = listOf(
+        QsGroupOption(
+            value = SkinViewMode.CAROUSEL,
+            label = "",
             icon = Icons.Rounded.ViewCarousel,
-            label = "Mode Kartu",
-            selected = selectedMode == SkinViewMode.CAROUSEL,
-            onClick = { onModeSelected(SkinViewMode.CAROUSEL) },
             testTag = "skin_mode_carousel",
-        )
-        CompactToggleIcon(
+        ),
+        QsGroupOption(
+            value = SkinViewMode.LIST,
+            label = "",
             icon = Icons.AutoMirrored.Rounded.FormatListBulleted,
-            label = "Mode List",
-            selected = selectedMode == SkinViewMode.LIST,
-            onClick = { onModeSelected(SkinViewMode.LIST) },
             testTag = "skin_mode_list",
-        )
-    }
-}
-
-@Composable
-private fun CompactToggleIcon(
-    icon: androidx.compose.ui.graphics.vector.ImageVector,
-    label: String,
-    selected: Boolean,
-    onClick: () -> Unit,
-    testTag: String,
-) {
-    Box(
-        contentAlignment = Alignment.Center,
-        modifier = Modifier
-            .minimumInteractiveComponentSize()
-            .size(36.dp)
-            .clip(CircleShape)
-            .background(
-                if (selected) MaterialTheme.colorScheme.primaryContainer
-                else Color.Transparent,
-            )
-            .clickable(role = Role.RadioButton, onClick = onClick)
-            .semantics { contentDescription = label }
-            .testTag(testTag),
-    ) {
-        Icon(
-            imageVector = icon,
-            contentDescription = null,
-            tint = if (selected) MaterialTheme.colorScheme.onPrimaryContainer
-            else MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.size(18.dp),
-        )
-    }
+        ),
+    )
+    QsConnectedButtonGroup(
+        options = options,
+        selected = selectedMode,
+        onSelect = onModeSelected,
+        height = 40.dp,
+        activeContainerColor = MaterialTheme.colorScheme.primaryContainer,
+        activeContentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+        modifier = modifier.size(width = 104.dp, height = 40.dp),
+    )
 }
 
 @Composable
@@ -121,8 +88,8 @@ fun SkinListCategorySection(
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .padding(horizontal = 20.dp),
-        verticalArrangement = Arrangement.spacedBy(10.dp),
+            .padding(horizontal = 16.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         Row(
             modifier = Modifier
@@ -144,36 +111,40 @@ fun SkinListCategorySection(
                 )
                 Text(
                     text = seriesName,
-                    style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                    style = MaterialTheme.typography.titleMedium,
                     color = MaterialTheme.colorScheme.onSurface,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
             }
             Surface(
-                shape = CircleShape,
-                color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                shape = MaterialTheme.shapes.small,
+                color = MaterialTheme.colorScheme.secondaryContainer,
             ) {
                 Text(
                     text = "${skins.size}",
-                    style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSecondaryContainer,
+                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
                 )
             }
         }
 
-        // Authentic GoPix connected card stack (zero hairline dividers)
-        Column(
+        Surface(
+            shape = MaterialTheme.shapes.large,
+            color = MaterialTheme.colorScheme.surfaceContainerLow,
             modifier = Modifier.fillMaxWidth(),
-            verticalArrangement = Arrangement.spacedBy(2.5.dp),
         ) {
-            skins.forEachIndexed { index, skin ->
-                SkinListItemRow(
-                    skin = skin,
-                    shape = pixelGroupItemShape(index, skins.size),
-                    onClick = { onSkinClick(skin) },
-                )
+            Column(modifier = Modifier.fillMaxWidth()) {
+                skins.forEachIndexed { index, skin ->
+                    SkinListItemRow(
+                        skin = skin,
+                        onClick = { onSkinClick(skin) },
+                    )
+                    if (index < skins.lastIndex) {
+                        QsSegmentGap()
+                    }
+                }
             }
         }
     }
@@ -182,30 +153,20 @@ fun SkinListCategorySection(
 @Composable
 private fun SkinListItemRow(
     skin: SkinItem,
-    shape: androidx.compose.ui.graphics.Shape,
     onClick: () -> Unit,
 ) {
     val seriesLabel = skin.series.trim().takeIf { it.isNotEmpty() }
 
-    Surface(
-        shape = shape,
-        color = MaterialTheme.colorScheme.surfaceContainerLow,
+    ListItem(
         modifier = Modifier
-            .fillMaxWidth()
-            .clip(shape)
             .clickable(onClick = onClick)
             .testTag("list_skin_${skin.hero}_${skin.name}".lowercase().replace(' ', '_')),
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 14.dp, vertical = 12.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
+        colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+        leadingContent = {
             Box(
                 modifier = Modifier
-                    .size(52.dp)
-                    .clip(RoundedCornerShape(16.dp))
+                    .size(48.dp)
+                    .clip(MaterialTheme.shapes.medium)
                     .background(MaterialTheme.colorScheme.surfaceContainerHighest),
                 contentAlignment = Alignment.Center,
             ) {
@@ -224,50 +185,45 @@ private fun SkinListItemRow(
                     )
                 }
             }
-            Spacer(modifier = Modifier.width(14.dp))
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = skin.name,
-                    style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
-                    color = MaterialTheme.colorScheme.onSurface,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-                Spacer(modifier = Modifier.height(2.dp))
-                Text(
-                    text = if (seriesLabel != null) "${skin.hero} • $seriesLabel" else skin.hero,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-            }
-            if (skin.painted) {
-                Spacer(modifier = Modifier.width(8.dp))
-                PixelIconBadge(
-                    icon = Icons.Rounded.Palette,
-                    containerColor = MaterialTheme.colorScheme.tertiaryContainer,
-                    contentColor = MaterialTheme.colorScheme.onTertiaryContainer,
-                    size = 30.dp,
-                    iconSize = 15.dp,
-                    contentDescription = "Painted",
-                )
-            }
-            Spacer(modifier = Modifier.width(6.dp))
-            Box(
-                modifier = Modifier
-                    .size(28.dp)
-                    .clip(CircleShape)
-                    .background(MaterialTheme.colorScheme.surfaceContainerHigh),
-                contentAlignment = Alignment.Center,
+        },
+        headlineContent = {
+            Text(
+                text = skin.name,
+                style = MaterialTheme.typography.titleSmall,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        },
+        supportingContent = {
+            Text(
+                text = if (seriesLabel != null) "${skin.hero} • $seriesLabel" else skin.hero,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        },
+        trailingContent = {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
             ) {
+                if (skin.painted) {
+                    PixelIconBadge(
+                        icon = Icons.Rounded.Palette,
+                        containerColor = MaterialTheme.colorScheme.tertiaryContainer,
+                        contentColor = MaterialTheme.colorScheme.onTertiaryContainer,
+                        size = 28.dp,
+                        iconSize = 14.dp,
+                        contentDescription = "Painted",
+                    )
+                }
                 Icon(
                     imageVector = Icons.Rounded.ChevronRight,
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.size(16.dp),
                 )
             }
-        }
-    }
+        },
+    )
 }
