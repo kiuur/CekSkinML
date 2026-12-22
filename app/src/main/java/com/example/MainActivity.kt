@@ -14,24 +14,23 @@ import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.animation.slideInVertically
-import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.History
 import androidx.compose.material.icons.outlined.Home
@@ -45,10 +44,14 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationRail
 import androidx.compose.material3.NavigationRailItem
+import androidx.compose.material3.NavigationRailItemDefaults
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.ShortNavigationBar
+import androidx.compose.material3.ShortNavigationBarItem
+import androidx.compose.material3.ShortNavigationBarItemDefaults
+import androidx.compose.material3.Snackbar
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -64,8 +67,8 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -80,10 +83,6 @@ import com.example.ui.StalkUiState
 import com.example.ui.StalkViewModel
 import com.example.ui.SubScreen
 import com.example.ui.components.ActiveProfileMiniBar
-import com.example.ui.components.EdgeScrimPosition
-import com.example.ui.components.ExpressiveEdgeScrim
-import com.example.ui.components.ExpressiveFloatingNavBar
-import com.example.ui.components.ExpressiveNavItem
 import com.example.ui.components.LaunchSplashOverlay
 import com.example.ui.components.NoInternetScreen
 import com.example.ui.components.SkinDetailBottomSheet
@@ -317,283 +316,276 @@ private fun Kk6ayApp(
 
     BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
         val useRail = maxWidth >= 680.dp
+        val showBottomBar = !useRail && showNavChrome
 
         Scaffold(
-            snackbarHost = {},
             containerColor = MaterialTheme.colorScheme.background,
-            contentWindowInsets = WindowInsets(0, 0, 0, 0),
-        ) { _ ->
-            val statusTop = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
-            val navBottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
-            val showFloatingBar = !useRail && showNavChrome
-
-            Box(modifier = Modifier.fillMaxSize()) {
-                Row(modifier = Modifier.fillMaxSize()) {
-                    if (useRail && showNavChrome) {
-                        NavigationRail(
-                            containerColor = MaterialTheme.colorScheme.surfaceContainer,
-                            modifier = Modifier
-                                .fillMaxHeight()
-                                .statusBarsPadding(),
-                        ) {
-                            Spacer(modifier = Modifier.weight(1f))
-                            appDestinations.forEach { dest ->
-                                val selected = currentTab == dest.tab
-                                NavigationRailItem(
-                                    selected = selected,
-                                    onClick = { viewModel.selectTab(dest.tab) },
-                                    icon = {
-                                        Icon(
-                                            imageVector = if (selected) dest.selectedIcon else dest.unselectedIcon,
-                                            contentDescription = stringResource(dest.labelRes),
-                                        )
-                                    },
-                                    label = { Text(stringResource(dest.labelRes)) },
-                                    modifier = Modifier.testTag("rail_${dest.tab.route}"),
-                                )
-                            }
-                            Spacer(modifier = Modifier.weight(1f))
-                        }
-                    }
-
-                    Box(
-                        modifier = Modifier.fillMaxSize(),
-                        contentAlignment = Alignment.TopCenter,
-                    ) {
-                        val contentModifier = Modifier
-                            .fillMaxSize()
-                            .widthIn(max = 880.dp)
-
-                        AnimatedContent(
-                            targetState = subScreen to currentTab,
-                            transitionSpec = { fadeIn() togetherWith fadeOut() },
-                            label = "screen_content",
-                            modifier = contentModifier,
-                        ) { (sub, tab) ->
-                            when (sub) {
-                                SubScreen.STATS -> StatsScreen(
-                                    favoriteAccounts = favoriteAccounts,
-                                    parseSnapshot = viewModel::parseHistorySnapshot,
-                                    onOpenFavoriteInHome = viewModel::openFromHistory,
-                                    onBack = viewModel::navigateBackSubScreen,
-                                    onGoToHome = viewModel::goHome,
-                                )
-
-                                SubScreen.SKINS -> SkinsScreen(
-                                    response = activeResponse,
-                                    searchQuery = skinSearchQuery,
-                                    zoomEffect = settings.skinCardZoomEffect,
-                                    skinViewMode = settings.skinViewMode,
-                                    onSkinViewModeChange = viewModel::setSkinViewMode,
-                                    onQueryChange = viewModel::updateSkinSearchQuery,
-                                    onSkinClick = viewModel::openSkinDetail,
-                                    onBack = viewModel::navigateBackSubScreen,
-                                    onGoToHome = viewModel::goHome,
-                                    onShowToast = showToast,
-                                )
-
-                                SubScreen.NONE -> when (tab) {
-                                    AppTab.HOME -> StalkScreen(
-                                        uiState = uiState,
-                                        loadingElapsedSeconds = loadingElapsedSeconds,
-                                        userIdInput = userIdInput,
-                                        zoneInput = zoneInput,
-                                        inputError = inputError,
-                                        recentHistory = allHistory,
-                                        recentSearchQueries = settings.recentSearchQueries,
-                                        isCurrentFavorite = currentFavorite,
-                                        showPlayerBio = settings.showPlayerBio,
-                                        showLatencyBadge = settings.showLatencyBadge,
-                                        skinZoomEffect = settings.skinCardZoomEffect,
-                                        skinViewMode = settings.skinViewMode,
-                                        onSkinViewModeChange = viewModel::setSkinViewMode,
-                                        onUserIdChange = viewModel::onUserIdChange,
-                                        onZoneChange = viewModel::onZoneChange,
-                                        onClearInputs = viewModel::clearStalkInputs,
-                                        onSubmitLookup = {
-                                            requestNotificationPermissionIfNeeded()
-                                            viewModel.submitDirectStalk()
-                                        },
-                                        onRefresh = {
-                                            requestNotificationPermissionIfNeeded()
-                                            viewModel.refreshCurrent()
-                                        },
-                                        onBackToHome = viewModel::returnToHomeIdle,
-                                        onToggleFavorite = { uid, zone ->
-                                            viewModel.toggleFavorite(uid, zone, currentFavorite)
-                                        },
-                                        onGoToSearch = { viewModel.selectTab(AppTab.SEARCH) },
-                                        onSearchQueryChipClick = { query ->
-                                            requestNotificationPermissionIfNeeded()
-                                            viewModel.searchFromHistoryChip(query)
-                                        },
-                                        onRemoveSearchQuery = viewModel::removeRecentSearchQuery,
-                                        onClearSearchQueries = viewModel::clearRecentSearchQueries,
-                                        onOpenHistoryEntry = viewModel::openFromHistory,
-                                        onViewAllHistory = { viewModel.selectTab(AppTab.HISTORY) },
-                                        onViewAllSkins = viewModel::openSkinsSubScreen,
-                                        onOpenStats = viewModel::openStatsSubScreen,
-                                        onSkinClick = viewModel::openSkinDetail,
-                                        onShowToast = showToast,
-                                    )
-
-                                    AppTab.SEARCH -> SearchScreen(
-                                        query = searchQuery,
-                                        zoneInput = searchZoneInput,
-                                        currentPage = searchPage,
-                                        showPlayerBio = settings.showPlayerBio,
-                                        showLatencyBadge = settings.showLatencyBadge,
-                                        uiState = searchUiState,
-                                        recentSearchQueries = settings.recentSearchQueries,
-                                        onQueryChange = viewModel::onSearchQueryChange,
-                                        onZoneChange = viewModel::onSearchZoneChange,
-                                        onPageChange = viewModel::setSearchPage,
-                                        onSubmit = {
-                                            requestNotificationPermissionIfNeeded()
-                                            viewModel.submitSearchOrStalk()
-                                        },
-                                        onPlayerClick = { player ->
-                                            requestNotificationPermissionIfNeeded()
-                                            viewModel.inspectSearchedPlayer(player)
-                                        },
-                                        onRecentQueryClick = { query ->
-                                            requestNotificationPermissionIfNeeded()
-                                            viewModel.searchFromHistoryChip(query)
-                                        },
-                                        onRemoveRecentQuery = viewModel::removeRecentSearchQuery,
-                                        onClearRecentQueries = viewModel::clearRecentSearchQueries,
-                                    )
-
-                                    AppTab.HISTORY -> HistoryScreen(
-                                        items = filteredHistory,
-                                        favOnly = historyFavOnly,
-                                        totalCount = allHistory.size,
-                                        onSetFavOnly = viewModel::setHistoryFavOnly,
-                                        onOpenEntry = viewModel::openFromHistory,
-                                        onToggleFavorite = { entry ->
-                                            viewModel.toggleFavorite(entry.userId, entry.zone, entry.isFavorite)
-                                        },
-                                        onDeleteEntry = viewModel::deleteHistory,
-                                        onClearAll = viewModel::clearAllHistory,
-                                        onGoToSearch = { viewModel.selectTab(AppTab.SEARCH) },
-                                    )
-
-                                    AppTab.SETTINGS -> SettingsScreen(
-                                        settings = settings,
-                                        statsSubtitle = statsSubtitle,
-                                        historyCount = allHistory.size,
-                                        onOpenStats = viewModel::openStatsSubScreen,
-                                        onSetThemeMode = viewModel::setThemeMode,
-                                        onSetColorPalette = viewModel::setColorPalette,
-                                        onSetDynamicColor = viewModel::setDynamicColor,
-                                        onSetShowPlayerBio = viewModel::setShowPlayerBio,
-                                        onSetShowLatencyBadge = viewModel::setShowLatencyBadge,
-                                        onSetSaveHistoryEnabled = viewModel::setSaveHistoryEnabled,
-                                        onSetSkinCardZoomEffect = viewModel::setSkinCardZoomEffect,
-                                        onClearImageCache = {
-                                            context.imageLoader.memoryCache?.clear()
-                                            context.imageLoader.diskCache?.clear()
-                                            showToast("Cache gambar dibersihkan")
-                                        },
-                                        onClearAllHistory = {
-                                            viewModel.clearAllHistory()
-                                            showToast("Semua riwayat dihapus")
-                                        },
-                                        onResetSettings = {
-                                            viewModel.resetSettings()
-                                            showToast("Pengaturan dikembalikan ke bawaan")
-                                        },
-                                        onShowStartupToasts = onOpenStartupToasts,
-                                    )
-                                }
-                            }
-                        }
-                    }
-                }
-
-                // Soft tonal top & bottom fade scrims
-                ExpressiveEdgeScrim(
-                    position = EdgeScrimPosition.TOP,
-                    height = statusTop + 28.dp,
-                    modifier = Modifier.align(Alignment.TopCenter),
-                )
-
-                ExpressiveEdgeScrim(
-                    position = EdgeScrimPosition.BOTTOM,
-                    height = navBottom + if (showFloatingBar) 104.dp else 44.dp,
-                    modifier = Modifier.align(Alignment.BottomCenter),
-                )
-
-                // Google Pixel / Material 3 Expressive floating pill toolbar navigation
-                if (showFloatingBar) {
-                    val navItems = appDestinations.map { dest ->
-                        ExpressiveNavItem(
-                            route = dest.tab.route,
-                            label = stringResource(dest.labelRes),
-                            selectedIcon = dest.selectedIcon,
-                            unselectedIcon = dest.unselectedIcon,
-                        )
-                    }
-                    val selectedIndex = appDestinations.indexOfFirst { it.tab == currentTab }.coerceAtLeast(0)
-
-                    Column(
-                        modifier = Modifier.align(Alignment.BottomCenter),
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                    ) {
-                        AnimatedVisibility(
-                            visible = showMiniBar,
-                            enter = fadeIn() + slideInVertically { it / 2 },
-                            exit = fadeOut() + slideOutVertically { it / 2 },
-                        ) {
+            contentWindowInsets = WindowInsets.navigationBars,
+            bottomBar = {
+                if (showBottomBar) {
+                    Column(modifier = Modifier.background(MaterialTheme.colorScheme.surfaceContainer)) {
+                        AnimatedVisibility(visible = showMiniBar) {
                             miniBarProfile?.let { profile ->
                                 ActiveProfileMiniBar(
                                     profile = profile,
                                     onOpenProfile = viewModel::restoreActiveProfileFromMiniBar,
                                     onRefresh = viewModel::refreshMiniBarProfile,
+                                    modifier = Modifier.padding(start = 12.dp, end = 12.dp, top = 8.dp),
                                 )
                             }
                         }
-
-                        ExpressiveFloatingNavBar(
-                            items = navItems,
-                            selectedIndex = selectedIndex,
-                            onItemSelected = { idx ->
-                                viewModel.selectTab(appDestinations[idx].tab)
-                            },
+                        AppNavigationBar(
+                            currentTab = currentTab,
+                            onSelectTab = viewModel::selectTab,
                         )
                     }
                 }
-
-                SnackbarHost(
-                    hostState = snackbarHostState,
-                    modifier = Modifier
-                        .align(Alignment.BottomCenter)
-                        .padding(
-                            bottom = when {
-                                showFloatingBar && showMiniBar -> navBottom + 172.dp
-                                showFloatingBar -> navBottom + 96.dp
-                                else -> navBottom + 20.dp
-                            },
-                        ),
-                ) { data ->
-                    Surface(
-                        shape = CircleShape,
-                        color = MaterialTheme.colorScheme.inverseSurface,
-                        tonalElevation = 6.dp,
-                        shadowElevation = 6.dp,
-                        modifier = Modifier.padding(horizontal = 24.dp, vertical = 4.dp),
+            },
+            snackbarHost = {
+                SnackbarHost(hostState = snackbarHostState) { data ->
+                    Snackbar(
+                        snackbarData = data,
+                        shape = MaterialTheme.shapes.medium,
+                        containerColor = MaterialTheme.colorScheme.inverseSurface,
+                        contentColor = MaterialTheme.colorScheme.inverseOnSurface,
+                        actionColor = MaterialTheme.colorScheme.inversePrimary,
+                    )
+                }
+            },
+        ) { innerPadding ->
+            // Without a bottom bar each screen's own Scaffold applies the system inset instead.
+            val barPadding = PaddingValues(
+                bottom = if (showBottomBar) innerPadding.calculateBottomPadding() else 0.dp,
+            )
+            Row(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(barPadding)
+                    .consumeWindowInsets(barPadding),
+            ) {
+                if (useRail && showNavChrome) {
+                    NavigationRail(
+                        containerColor = MaterialTheme.colorScheme.surfaceContainer,
+                        modifier = Modifier
+                            .fillMaxHeight()
+                            .statusBarsPadding(),
                     ) {
-                        Text(
-                            text = data.visuals.message,
-                            style = MaterialTheme.typography.labelMedium,
-                            color = MaterialTheme.colorScheme.inverseOnSurface,
-                            maxLines = 2,
-                            overflow = TextOverflow.Ellipsis,
-                            modifier = Modifier.padding(horizontal = 18.dp, vertical = 10.dp),
-                        )
+                        Spacer(modifier = Modifier.weight(1f))
+                        appDestinations.forEach { dest ->
+                            val selected = currentTab == dest.tab
+                            NavigationRailItem(
+                                selected = selected,
+                                onClick = { viewModel.selectTab(dest.tab) },
+                                icon = {
+                                    Icon(
+                                        imageVector = if (selected) dest.selectedIcon else dest.unselectedIcon,
+                                        contentDescription = stringResource(dest.labelRes),
+                                    )
+                                },
+                                label = { Text(stringResource(dest.labelRes)) },
+                                colors = NavigationRailItemDefaults.colors(
+                                    selectedIconColor = MaterialTheme.colorScheme.onPrimary,
+                                    selectedTextColor = MaterialTheme.colorScheme.onSurface,
+                                    indicatorColor = MaterialTheme.colorScheme.primary,
+                                ),
+                                modifier = Modifier.testTag("rail_${dest.tab.route}"),
+                            )
+                        }
+                        Spacer(modifier = Modifier.weight(1f))
+                    }
+                }
+
+                Box(
+                    modifier = Modifier.fillMaxSize(),
+                    contentAlignment = Alignment.TopCenter,
+                ) {
+                    val contentModifier = Modifier
+                        .fillMaxSize()
+                        .widthIn(max = 880.dp)
+
+                    AnimatedContent(
+                        targetState = subScreen to currentTab,
+                        transitionSpec = { fadeIn() togetherWith fadeOut() },
+                        label = "screen_content",
+                        modifier = contentModifier,
+                    ) { (sub, tab) ->
+                        when (sub) {
+                            SubScreen.STATS -> StatsScreen(
+                                favoriteAccounts = favoriteAccounts,
+                                parseSnapshot = viewModel::parseHistorySnapshot,
+                                onOpenFavoriteInHome = viewModel::openFromHistory,
+                                onBack = viewModel::navigateBackSubScreen,
+                                onGoToHome = viewModel::goHome,
+                            )
+
+                            SubScreen.SKINS -> SkinsScreen(
+                                response = activeResponse,
+                                searchQuery = skinSearchQuery,
+                                zoomEffect = settings.skinCardZoomEffect,
+                                skinViewMode = settings.skinViewMode,
+                                onSkinViewModeChange = viewModel::setSkinViewMode,
+                                onQueryChange = viewModel::updateSkinSearchQuery,
+                                onSkinClick = viewModel::openSkinDetail,
+                                onBack = viewModel::navigateBackSubScreen,
+                                onGoToHome = viewModel::goHome,
+                                onShowToast = showToast,
+                            )
+
+                            SubScreen.NONE -> when (tab) {
+                                AppTab.HOME -> StalkScreen(
+                                    uiState = uiState,
+                                    loadingElapsedSeconds = loadingElapsedSeconds,
+                                    userIdInput = userIdInput,
+                                    zoneInput = zoneInput,
+                                    inputError = inputError,
+                                    recentHistory = allHistory,
+                                    recentSearchQueries = settings.recentSearchQueries,
+                                    isCurrentFavorite = currentFavorite,
+                                    showPlayerBio = settings.showPlayerBio,
+                                    showLatencyBadge = settings.showLatencyBadge,
+                                    skinZoomEffect = settings.skinCardZoomEffect,
+                                    skinViewMode = settings.skinViewMode,
+                                    onSkinViewModeChange = viewModel::setSkinViewMode,
+                                    onUserIdChange = viewModel::onUserIdChange,
+                                    onZoneChange = viewModel::onZoneChange,
+                                    onClearInputs = viewModel::clearStalkInputs,
+                                    onSubmitLookup = {
+                                        requestNotificationPermissionIfNeeded()
+                                        viewModel.submitDirectStalk()
+                                    },
+                                    onRefresh = {
+                                        requestNotificationPermissionIfNeeded()
+                                        viewModel.refreshCurrent()
+                                    },
+                                    onBackToHome = viewModel::returnToHomeIdle,
+                                    onToggleFavorite = { uid, zone ->
+                                        viewModel.toggleFavorite(uid, zone, currentFavorite)
+                                    },
+                                    onGoToSearch = { viewModel.selectTab(AppTab.SEARCH) },
+                                    onSearchQueryChipClick = { query ->
+                                        requestNotificationPermissionIfNeeded()
+                                        viewModel.searchFromHistoryChip(query)
+                                    },
+                                    onRemoveSearchQuery = viewModel::removeRecentSearchQuery,
+                                    onClearSearchQueries = viewModel::clearRecentSearchQueries,
+                                    onOpenHistoryEntry = viewModel::openFromHistory,
+                                    onViewAllHistory = { viewModel.selectTab(AppTab.HISTORY) },
+                                    onViewAllSkins = viewModel::openSkinsSubScreen,
+                                    onOpenStats = viewModel::openStatsSubScreen,
+                                    onSkinClick = viewModel::openSkinDetail,
+                                    onShowToast = showToast,
+                                )
+
+                                AppTab.SEARCH -> SearchScreen(
+                                    query = searchQuery,
+                                    zoneInput = searchZoneInput,
+                                    currentPage = searchPage,
+                                    showPlayerBio = settings.showPlayerBio,
+                                    showLatencyBadge = settings.showLatencyBadge,
+                                    uiState = searchUiState,
+                                    recentSearchQueries = settings.recentSearchQueries,
+                                    onQueryChange = viewModel::onSearchQueryChange,
+                                    onZoneChange = viewModel::onSearchZoneChange,
+                                    onPageChange = viewModel::setSearchPage,
+                                    onSubmit = {
+                                        requestNotificationPermissionIfNeeded()
+                                        viewModel.submitSearchOrStalk()
+                                    },
+                                    onPlayerClick = { player ->
+                                        requestNotificationPermissionIfNeeded()
+                                        viewModel.inspectSearchedPlayer(player)
+                                    },
+                                    onRecentQueryClick = { query ->
+                                        requestNotificationPermissionIfNeeded()
+                                        viewModel.searchFromHistoryChip(query)
+                                    },
+                                    onRemoveRecentQuery = viewModel::removeRecentSearchQuery,
+                                    onClearRecentQueries = viewModel::clearRecentSearchQueries,
+                                )
+
+                                AppTab.HISTORY -> HistoryScreen(
+                                    items = filteredHistory,
+                                    favOnly = historyFavOnly,
+                                    totalCount = allHistory.size,
+                                    onSetFavOnly = viewModel::setHistoryFavOnly,
+                                    onOpenEntry = viewModel::openFromHistory,
+                                    onToggleFavorite = { entry ->
+                                        viewModel.toggleFavorite(entry.userId, entry.zone, entry.isFavorite)
+                                    },
+                                    onDeleteEntry = viewModel::deleteHistory,
+                                    onClearAll = viewModel::clearAllHistory,
+                                    onGoToSearch = { viewModel.selectTab(AppTab.SEARCH) },
+                                )
+
+                                AppTab.SETTINGS -> SettingsScreen(
+                                    settings = settings,
+                                    statsSubtitle = statsSubtitle,
+                                    historyCount = allHistory.size,
+                                    onOpenStats = viewModel::openStatsSubScreen,
+                                    onSetThemeMode = viewModel::setThemeMode,
+                                    onSetColorPalette = viewModel::setColorPalette,
+                                    onSetDynamicColor = viewModel::setDynamicColor,
+                                    onSetShowPlayerBio = viewModel::setShowPlayerBio,
+                                    onSetShowLatencyBadge = viewModel::setShowLatencyBadge,
+                                    onSetSaveHistoryEnabled = viewModel::setSaveHistoryEnabled,
+                                    onSetSkinCardZoomEffect = viewModel::setSkinCardZoomEffect,
+                                    onClearImageCache = {
+                                        context.imageLoader.memoryCache?.clear()
+                                        context.imageLoader.diskCache?.clear()
+                                        showToast("Cache gambar dibersihkan")
+                                    },
+                                    onClearAllHistory = {
+                                        viewModel.clearAllHistory()
+                                        showToast("Semua riwayat dihapus")
+                                    },
+                                    onResetSettings = {
+                                        viewModel.resetSettings()
+                                        showToast("Pengaturan dikembalikan ke bawaan")
+                                    },
+                                    onShowStartupToasts = onOpenStartupToasts,
+                                )
+                            }
+                        }
                     }
                 }
             }
+        }
+    }
+}
+
+@Composable
+private fun AppNavigationBar(
+    currentTab: AppTab,
+    onSelectTab: (AppTab) -> Unit,
+) {
+    ShortNavigationBar(modifier = Modifier.testTag("app_navigation_bar")) {
+        appDestinations.forEach { dest ->
+            val selected = currentTab == dest.tab
+            ShortNavigationBarItem(
+                selected = selected,
+                onClick = { onSelectTab(dest.tab) },
+                icon = {
+                    Icon(
+                        imageVector = if (selected) dest.selectedIcon else dest.unselectedIcon,
+                        contentDescription = null,
+                    )
+                },
+                label = {
+                    Text(
+                        text = stringResource(dest.labelRes),
+                        maxLines = 1,
+                        softWrap = false,
+                        // Four labels share one row: shrink instead of clipping at large font scales.
+                        autoSize = TextAutoSize.StepBased(minFontSize = 6.sp, maxFontSize = 12.sp, stepSize = 0.5.sp),
+                    )
+                },
+                colors = ShortNavigationBarItemDefaults.colors(
+                    selectedIconColor = MaterialTheme.colorScheme.onPrimary,
+                    selectedTextColor = MaterialTheme.colorScheme.onSurface,
+                    selectedIndicatorColor = MaterialTheme.colorScheme.primary,
+                ),
+                modifier = Modifier.testTag("nav_${dest.tab.route}"),
+            )
         }
     }
 }

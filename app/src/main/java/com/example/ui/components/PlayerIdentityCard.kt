@@ -45,12 +45,11 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -77,8 +76,7 @@ fun PlayerIdentityHeroCard(
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
-    val clipboard = LocalClipboardManager.current
-    val cardShape = RoundedCornerShape(26.dp)
+    val cardShape = RoundedCornerShape(28.dp)
     val flag = regionFlagEmoji(profile.regionCode)
     val seasonText = profile.seasonRanked?.takeIf { it.isNotBlank() }
         ?: profile.season?.takeIf { it.isNotBlank() }
@@ -94,11 +92,11 @@ fun PlayerIdentityHeroCard(
             .fillMaxWidth()
             .padding(horizontal = 20.dp),
     ) {
-        // Strict 16:9 horizontal collector pass with untouched graffiti artwork
+        // 16:9 collector pass with untouched graffiti artwork; grows taller with larger text so controls stay usable
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .aspectRatio(16f / 9f)
+                .aspectRatio(16f / 9f / LocalDensity.current.fontScale.coerceAtLeast(1f))
                 .shadow(
                     elevation = 16.dp,
                     shape = cardShape,
@@ -459,7 +457,7 @@ fun PlayerIdentityHeroCard(
                                 .clip(CircleShape)
                                 .clickable {
                                     val idText = "${profile.id} (${profile.zone})"
-                                    clipboard.setText(AnnotatedString(idText))
+                                    copyToClipboard(context, "player_id", idText)
                                     onShowToast("ID disalin: $idText")
                                 }
                                 .testTag("hero_copy_id_button"),
