@@ -1,5 +1,5 @@
 {
-  "name": "kk6ay",
+  "name": "MLFinder",
   "description": "Aplikasi inspeksi profil, pencarian pemain, dan koleksi skin MLBB dengan tampilan Material 3 Expressive.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]

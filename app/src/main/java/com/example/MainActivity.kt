@@ -119,7 +119,7 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         refreshSecurityCheck()
 
-        val app = application as Kk6ayApplication
+        val app = application as MlFinderApplication
 
         setContent {
             val viewModel: StalkViewModel = viewModel(
@@ -182,7 +182,7 @@ class MainActivity : ComponentActivity() {
                 }
 
                 Box(modifier = Modifier.fillMaxSize()) {
-                    Kk6ayApp(
+                    MlFinderApp(
                         viewModel = viewModel,
                         snackbarHostState = rootSnackbarHost,
                         onOpenStartupToasts = {
@@ -225,7 +225,7 @@ class MainActivity : ComponentActivity() {
 
 @OptIn(ExperimentalCoilApi::class)
 @Composable
-private fun Kk6ayApp(
+private fun MlFinderApp(
     viewModel: StalkViewModel,
     snackbarHostState: SnackbarHostState,
     onOpenStartupToasts: () -> Unit,

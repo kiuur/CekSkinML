@@ -105,7 +105,7 @@ fun NoInternetScreen(
             Spacer(modifier = Modifier.height(8.dp))
 
             Text(
-                text = "kk6ay membutuhkan koneksi internet aktif untuk memeriksa profil, memuat skin, dan membuat poster. Aktifkan Wi-Fi atau data seluler lalu coba lagi.",
+                text = "MLFinder membutuhkan koneksi internet aktif untuk memeriksa profil, memuat skin, dan membuat poster. Aktifkan Wi-Fi atau data seluler lalu coba lagi.",
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center,

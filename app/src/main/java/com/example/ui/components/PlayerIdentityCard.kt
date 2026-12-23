@@ -609,7 +609,7 @@ fun PlayerIdentityHeroCard(
                                 .clip(CircleShape)
                                 .clickable {
                                     val summary = buildString {
-                                        appendLine("kk6ay • ${profile.nickname}")
+                                        appendLine("MLFinder • ${profile.nickname}")
                                         appendLine("ID: ${profile.id} (${profile.zone})")
                                         appendLine("Rank: ${profile.rank ?: "-"} | Tertinggi: ${profile.highestRank ?: "-"}")
                                         appendLine("Hero: ${profile.heroes} | Skin: ${profile.skinsTotal} | Match: ${formatCount(profile.matches)}")

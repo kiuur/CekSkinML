@@ -376,7 +376,7 @@ private fun HomeWelcomeSection(
 
     val heroSlides = remember {
         listOf(
-            HeroSlide(R.drawable.img_home_banner, "Banner kk6ay", Alignment.Center, "KK6AY"),
+            HeroSlide(R.drawable.img_home_banner, "Banner MLFinder", Alignment.Center, "MLFINDER"),
             HeroSlide(R.drawable.img_home_slide_manga, "Raja Iblis", BiasAlignment(0f, -0.30f), "RAJA IBLIS"),
             HeroSlide(R.drawable.img_home_slide_reze, "Reze", BiasAlignment(0f, -0.22f), "REZE"),
         )

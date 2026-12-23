@@ -1,8 +1,8 @@
 <div align="center">
 
-  <img src="https://raw.githubusercontent.com/kiuur/MLSkin/main/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png" width="160" height="160" alt="kk6ay Logo" style="border-radius: 22%">
+  <img src="https://raw.githubusercontent.com/kiuur/MLSkin/main/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png" width="160" height="160" alt="MLFinder Logo" style="border-radius: 22%">
 
-  <h1>kk6ay</h1>
+  <h1>MLFinder</h1>
 
   <p align="center">
     <strong>Profil &amp; Koleksi MLBB, rapi dalam satu aplikasi.</strong>
@@ -32,10 +32,10 @@
 <div align="center">
 
   <a href="https://kotlinlang.org" target="_blank">
-    <img src="https://cdn.jsdelivr.net/gh/JMcrafter26/badges@main/src/assets/built-with/kotlin/cozy.svg" alt="kk6ay | Kotlin" />
+    <img src="https://cdn.jsdelivr.net/gh/JMcrafter26/badges@main/src/assets/built-with/kotlin/cozy.svg" alt="MLFinder | Kotlin" />
   </a>
   <a href="https://developer.android.com/jetpack/compose" target="_blank">
-    <img src="https://img.shields.io/badge/Built%20with-Jetpack%20Compose-4285F4?style=for-the-badge&labelColor=1e1e2e&logo=jetpackcompose&logoColor=white" alt="kk6ay | Jetpack Compose" />
+    <img src="https://img.shields.io/badge/Built%20with-Jetpack%20Compose-4285F4?style=for-the-badge&labelColor=1e1e2e&logo=jetpackcompose&logoColor=white" alt="MLFinder | Jetpack Compose" />
   </a>
 </div>
 
@@ -46,7 +46,7 @@
 > [!CAUTION]
 > **BUKAN APLIKASI RESMI MOONTON**
 >
-> `kk6ay` adalah proyek pribadi dan **tidak berafiliasi dengan Moonton**. Aplikasi ini tidak memodifikasi akun, tidak mengirim data ke pihak ketiga di luar API milik proyek, dan hanya menampilkan data profil yang memang bisa dilihat publik lewat in-game.
+> `MLFinder` adalah proyek pribadi dan **tidak berafiliasi dengan Moonton**. Aplikasi ini tidak memodifikasi akun, tidak mengirim data ke pihak ketiga di luar API milik proyek, dan hanya menampilkan data profil yang memang bisa dilihat publik lewat in-game.
 >
 > Semua nama hero, skin, dan aset visual **Mobile Legends: Bang Bang** adalah milik Moonton.
 
@@ -56,7 +56,7 @@
 > **Fork tidak didukung.**
 > Tidak ada bantuan, maintenance, atau troubleshooting untuk versi fork dari proyek ini. Kalau tetap dipakai, risiko ditanggung sendiri.
 
-**kk6ay** bukan sekadar wrapper situs cek skin. Semua sesi, parsing, dan penyusunan koleksi terjadi di aplikasi lewat API milik proyek — dibangun dengan Kotlin dan Jetpack Compose supaya hasilnya ringan, konsisten, dan enak dipakai sehari-hari.
+**MLFinder** bukan sekadar wrapper situs cek skin. Semua sesi, parsing, dan penyusunan koleksi terjadi di aplikasi lewat API milik proyek — dibangun dengan Kotlin dan Jetpack Compose supaya hasilnya ringan, konsisten, dan enak dipakai sehari-hari.
 
 ---
 
@@ -214,7 +214,7 @@ cd MLSkin
 
 APK debug ada di `app/build/outputs/apk/debug/`.
 
-Workflow [`build-apk.yml`](.github/workflows/build-apk.yml) otomatis jalan tiap push ke `main`: generate debug keystore, build `assembleDebug`, lalu upload artifact `kk6ay-debug-apk`.
+Workflow [`build-apk.yml`](.github/workflows/build-apk.yml) otomatis jalan tiap push ke `main`: generate debug keystore, build `assembleDebug`, lalu upload artifact `MLFinder-debug-apk`.
 
 ### ✨ Project Contributors
 <a href="https://github.com/kiuur/MLSkin/graphs/contributors">
@@ -243,7 +243,7 @@ Workflow [`build-apk.yml`](.github/workflows/build-apk.yml) otomatis jalan tiap 
 
 ### Open-Source Acknowledgments
 
-`kk6ay` berdiri di atas kerja proyek open-source ini:
+`MLFinder` berdiri di atas kerja proyek open-source ini:
 
 - [Jetpack Compose](https://developer.android.com/jetpack/compose) &amp; [Material 3 Expressive](https://m3.material.io/) untuk seluruh UI.
 - [Coil](https://github.com/coil-kt/coil) untuk pemuatan gambar skin.
@@ -256,7 +256,7 @@ Workflow [`build-apk.yml`](.github/workflows/build-apk.yml) otomatis jalan tiap 
 
 ## ⚖️ Legal Disclaimer
 
-`kk6ay` adalah aplikasi pihak ketiga yang independen.
+`MLFinder` adalah aplikasi pihak ketiga yang independen.
 
 - Tidak berafiliasi dengan Moonton, publisher, atau pengembang Mobile Legends: Bang Bang.
 - Tidak melakukan bypass proteksi teknis apa pun.
@@ -265,9 +265,9 @@ Workflow [`build-apk.yml`](.github/workflows/build-apk.yml) otomatis jalan tiap 
 
 ## ⚖️ Copyright &amp; Trademark Notice
 
-Source code `kk6ay` dibuat oleh kyuurzy dan kontributor proyek ini.
+Source code `MLFinder` dibuat oleh kyuurzy dan kontributor proyek ini.
 
-Nama **kk6ay**, logo, ikon aplikasi, dan branding resmi proyek **tidak** ikut dalam lisensi kode. Fork boleh jalan, tapi **tidak boleh** mengaku sebagai rilis resmi `kk6ay` atau menyiratkan endorsement dari maintainer.
+Nama **MLFinder**, logo, ikon aplikasi, dan branding resmi proyek **tidak** ikut dalam lisensi kode. Fork boleh jalan, tapi **tidak boleh** mengaku sebagai rilis resmi `MLFinder` atau menyiratkan endorsement dari maintainer.
 
 Semua merek, nama hero, skin, dan aset visual Mobile Legends: Bang Bang adalah milik Moonton. Penggunaan di aplikasi ini murni untuk identifikasi dan informasi.
 

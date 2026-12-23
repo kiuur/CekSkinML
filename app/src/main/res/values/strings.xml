@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">kk6ay</string>
+    <string name="app_name">MLFinder</string>
     <string name="tagline">Profil &amp; Koleksi MLBB</string>
 
     <!-- Navigation (4 tabs) -->
@@ -9,7 +9,7 @@
     <string name="nav_settings">Settings</string>
 
     <!-- Home -->
-    <string name="home_welcome_title">Selamat Datang di kk6ay</string>
+    <string name="home_welcome_title">Selamat Datang di MLFinder</string>
     <string name="home_welcome_subtitle">Cari pemain lewat nickname atau periksa akun langsung dengan User ID dan Zone ID.</string>
     <string name="home_action_search">Cari Pemain</string>
     <string name="home_action_stalk">Cek ID</string>
@@ -82,7 +82,7 @@
     <string name="settings_mode_light">Terang</string>
     <string name="settings_dynamic_color">Warna Dinamis</string>
     <string name="settings_dynamic_color_desc">Menyesuaikan palet warna sistem (Material You)</string>
-    <string name="settings_about">Tentang kk6ay</string>
+    <string name="settings_about">Tentang MLFinder</string>
     <string name="settings_about_desc">Aplikasi inspeksi profil, pencarian pemain, dan galeri skin MLBB dengan desain modern Material 3.</string>
 
     <!-- Content descriptions -->

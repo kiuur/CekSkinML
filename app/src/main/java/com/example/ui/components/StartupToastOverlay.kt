@@ -116,7 +116,7 @@ fun StartupToastOverlay(
             ),
             StartupToastItem(
                 id = "support_app",
-                title = "Dukung kk6ay",
+                title = "Dukung MLFinder",
                 body = "Ganti palet warna di Settings atau dukung lewat Trakteer.",
                 icon = Icons.Rounded.Favorite,
                 accent = tertiary,

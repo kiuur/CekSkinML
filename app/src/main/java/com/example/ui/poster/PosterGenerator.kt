@@ -590,14 +590,14 @@ object PosterGenerator {
         withContext(Dispatchers.IO) {
             runCatching {
                 val safeName = nickname.replace(Regex("[^a-zA-Z0-9_-]"), "_").ifBlank { "player" }
-                val fileName = "kk6ay_poster_${safeName}_${System.currentTimeMillis()}.png"
+                val fileName = "MLFinder_poster_${safeName}_${System.currentTimeMillis()}.png"
                 val resolver = context.contentResolver
 
                 val values = ContentValues().apply {
                     put(MediaStore.Images.Media.DISPLAY_NAME, fileName)
                     put(MediaStore.Images.Media.MIME_TYPE, "image/png")
                     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-                        put(MediaStore.Images.Media.RELATIVE_PATH, Environment.DIRECTORY_PICTURES + "/kk6ay")
+                        put(MediaStore.Images.Media.RELATIVE_PATH, Environment.DIRECTORY_PICTURES + "/MLFinder")
                         put(MediaStore.Images.Media.IS_PENDING, 1)
                     }
                 }
@@ -627,7 +627,7 @@ object PosterGenerator {
                 // Clean old cached posters
                 dir.listFiles()?.forEach { old -> old.delete() }
                 val safeName = nickname.replace(Regex("[^a-zA-Z0-9_-]"), "_").ifBlank { "player" }
-                val file = File(dir, "kk6ay_poster_${safeName}.png")
+                val file = File(dir, "MLFinder_poster_${safeName}.png")
                 FileOutputStream(file).use { out ->
                     check(bitmap.compress(Bitmap.CompressFormat.PNG, 100, out)) {
                         "Gagal menyiapkan file bagikan."
@@ -641,7 +641,7 @@ object PosterGenerator {
                 val shareIntent = Intent(Intent.ACTION_SEND).apply {
                     type = "image/png"
                     putExtra(Intent.EXTRA_STREAM, uri)
-                    putExtra(Intent.EXTRA_TEXT, "Poster koleksi skin $nickname • kk6ay")
+                    putExtra(Intent.EXTRA_TEXT, "Poster koleksi skin $nickname • MLFinder")
                     addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
                 }
                 val chooser = Intent.createChooser(shareIntent, "Bagikan Poster Skin").apply {
@@ -845,7 +845,7 @@ object PosterGenerator {
             profile?.season?.takeIf { it.isNotBlank() }?.let { add("Season $it") }
             profile?.title?.takeIf { it.isNotBlank() }?.let(::add)
         }
-        val sub = subParts.joinToString("  •  ").ifBlank { "kk6ay Skin Archive" }
+        val sub = subParts.joinToString("  •  ").ifBlank { "MLFinder Skin Archive" }
         val subPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             typeface = regTf
             color = pal.dim

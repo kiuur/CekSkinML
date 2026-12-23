@@ -16,7 +16,7 @@ import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.app.ServiceCompat
 import androidx.core.content.ContextCompat
-import com.example.Kk6ayApplication
+import com.example.MlFinderApplication
 import com.example.MainActivity
 import com.example.R
 import kotlinx.coroutines.CoroutineScope
@@ -40,7 +40,7 @@ class BackgroundSyncService : Service() {
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-        val app = application as? Kk6ayApplication
+        val app = application as? MlFinderApplication
         val coordinator = app?.coordinator
 
         val initialText = coordinator?.currentProgressText()
@@ -141,8 +141,8 @@ class BackgroundSyncService : Service() {
     }
 
     companion object {
-        const val CHANNEL_ID = "kk6ay_background_sync"
-        const val RESULT_CHANNEL_ID = "kk6ay_background_result"
+        const val CHANNEL_ID = "MLFinder_background_sync"
+        const val RESULT_CHANNEL_ID = "MLFinder_background_result"
         const val ONGOING_NOTIFICATION_ID = 4101
         const val RESULT_NOTIFICATION_ID = 4102
 

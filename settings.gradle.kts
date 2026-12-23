@@ -22,6 +22,6 @@ dependencyResolutionManagement {
   }
 }
 
-rootProject.name = "kk6ay"
+rootProject.name = "MLFinder"
 
 include(":app")
