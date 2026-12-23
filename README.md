@@ -272,8 +272,3 @@ Nama **kk6ay**, logo, ikon aplikasi, dan branding resmi proyek **tidak** ikut da
 Semua merek, nama hero, skin, dan aset visual Mobile Legends: Bang Bang adalah milik Moonton. Penggunaan di aplikasi ini murni untuk identifikasi dan informasi.
 
 ---
-
-<div align="center">
-  <img src="https://raw.githubusercontent.com/kiuur/MLSkin/main/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png" alt="kk6ay Banner" style="width: 100%; max-width: 160px;">
-  <p><b>Kalau kk6ay ngebantu lu ngintip koleksi skin, kasih ⭐ di repo ini.</b></p>
-</div>
