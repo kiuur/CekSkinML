@@ -245,7 +245,6 @@ Workflow [`build-apk.yml`](.github/workflows/build-apk.yml) otomatis jalan tiap 
 
 `kk6ay` berdiri di atas kerja proyek open-source ini:
 
-- **ArchiveTune** oleh [Rukamori](https://github.com/rukamori/ArchiveTune) untuk bahasa desain dan inspirasi layout README ini.
 - [Jetpack Compose](https://developer.android.com/jetpack/compose) &amp; [Material 3 Expressive](https://m3.material.io/) untuk seluruh UI.
 - [Coil](https://github.com/coil-kt/coil) untuk pemuatan gambar skin.
 - [Retrofit](https://github.com/square/retrofit) + [OkHttp](https://github.com/square/okhttp) + [Moshi](https://github.com/square/moshi) untuk networking dan parsing data.
